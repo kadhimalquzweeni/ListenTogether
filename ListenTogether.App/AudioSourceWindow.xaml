@@ -5,7 +5,7 @@
         xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
         Background="{StaticResource WindowBackgroundBrush}"
         Foreground="{StaticResource TextPrimaryBrush}">
-    <Window.Resources>
+    <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
         <local:InverseBooleanConverter x:Key="InverseBooleanConverter" />
         <Style TargetType="{x:Type ScrollBar}">
@@ -155,7 +155,7 @@
             <Setter Property="Padding" Value="12,8" />
             <Setter Property="FontSize" Value="12" />
         </Style>
-    </Window.Resources>
+    </UserControl.Resources>
 
     <Grid Margin="30">
         <Grid.RowDefinitions>
