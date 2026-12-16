@@ -68,6 +68,8 @@ public partial class MainWindow : Window
         }
     }
 
+    private AudioSourceWindow? _activeAudioSourceView;
+
     private void OnCreateSessionRequested(object? sender, EventArgs e)
     {
         if (DataContext is not MainViewModel viewModel)
@@ -76,8 +78,25 @@ public partial class MainWindow : Window
         if (serverUri is null)
             return;
 
-        var window = new AudioSourceWindow(serverUri, viewModel.DisplayName) { Owner = this };
-        window.ShowDialog();
+        _activeAudioSourceView = new AudioSourceWindow(serverUri, viewModel.DisplayName);
+        _activeAudioSourceView.BackRequested += OnAudioSourceBackRequested;
+        HomeView.Visibility = Visibility.Collapsed;
+        SessionView.Content = _activeAudioSourceView;
+        SessionView.Visibility = Visibility.Visible;
+    }
+
+    private async void OnAudioSourceBackRequested(object? sender, EventArgs e)
+    {
+        if (_activeAudioSourceView is null)
+            return;
+
+        var view = _activeAudioSourceView;
+        _activeAudioSourceView = null;
+        view.BackRequested -= OnAudioSourceBackRequested;
+        SessionView.Content = null;
+        SessionView.Visibility = Visibility.Collapsed;
+        HomeView.Visibility = Visibility.Visible;
+        await view.DisposeAsync();
     }
 
     private void OnJoinSessionRequested(object? sender, EventArgs e)
