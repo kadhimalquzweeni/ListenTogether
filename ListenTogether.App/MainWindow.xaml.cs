@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Media.Imaging;
 using ListenTogether.App.ViewModels;
 
 namespace ListenTogether.App;
@@ -8,12 +9,24 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        LoadFullResolutionAppIcon();
 
         var viewModel = new MainViewModel();
         viewModel.CreateSessionRequested += OnCreateSessionRequested;
         viewModel.JoinSessionRequested += OnJoinSessionRequested;
         DataContext = viewModel;
         Closing += (_, _) => viewModel.SaveSettings();
+    }
+
+    private void LoadFullResolutionAppIcon()
+    {
+        var iconUri = new Uri("pack://application:,,,/Assets/Icons/ListenTogether.ico", UriKind.Absolute);
+        var decoder = new IconBitmapDecoder(iconUri, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+        var highestResolutionFrame = decoder.Frames
+            .OrderByDescending(frame => (long)frame.PixelWidth * frame.PixelHeight)
+            .First();
+
+        AppLogoImage.Source = highestResolutionFrame;
     }
 
     private void OnPasteInviteDetailsClick(object sender, RoutedEventArgs e)
