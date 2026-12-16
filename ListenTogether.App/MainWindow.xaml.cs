@@ -16,6 +16,7 @@ public partial class MainWindow : Window
         viewModel.JoinSessionRequested += OnJoinSessionRequested;
         DataContext = viewModel;
         Closing += (_, _) => viewModel.SaveSettings();
+        Closed += OnMainWindowClosed;
     }
 
     private void LoadFullResolutionAppIcon()
@@ -83,6 +84,18 @@ public partial class MainWindow : Window
         HomeView.Visibility = Visibility.Collapsed;
         SessionView.Content = _activeAudioSourceView;
         SessionView.Visibility = Visibility.Visible;
+    }
+
+    private async void OnMainWindowClosed(object? sender, EventArgs e)
+    {
+        if (_activeAudioSourceView is null)
+            return;
+
+        var view = _activeAudioSourceView;
+        _activeAudioSourceView = null;
+        view.BackRequested -= OnAudioSourceBackRequested;
+        SessionView.Content = null;
+        await view.DisposeAsync();
     }
 
     private async void OnAudioSourceBackRequested(object? sender, EventArgs e)
