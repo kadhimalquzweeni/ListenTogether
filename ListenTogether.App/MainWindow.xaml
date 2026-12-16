@@ -12,7 +12,8 @@
         WindowState="Maximized"
         Background="{StaticResource WindowBackgroundBrush}"
         Foreground="{StaticResource TextPrimaryBrush}">
-    <Grid Margin="34">
+    <Grid>
+        <Grid x:Name="HomeView" Margin="34">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -186,5 +187,7 @@
         </StackPanel>
 
         <DockPanel Grid.Row="2" Margin="0,30,0,0"/>
+        </Grid>
+        <ContentControl x:Name="SessionView" Visibility="Collapsed" />
     </Grid>
 </Window>
