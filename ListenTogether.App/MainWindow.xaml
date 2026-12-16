@@ -48,9 +48,7 @@
         </DockPanel>
 
         <StackPanel Grid.Row="1" VerticalAlignment="Center" MaxWidth="820" HorizontalAlignment="Center">
-            <TextBlock Text="Good audio is better together." FontSize="34" FontWeight="SemiBold"
-                       HorizontalAlignment="Center" TextAlignment="Center" />
-            <TextBlock Text="Create a private listening session or join someone with an invite code."
+<TextBlock Text="Create a private listening session or join someone with an invite code."
                        FontSize="14" Foreground="{StaticResource TextSecondaryBrush}"
                        Margin="0,12,0,38" HorizontalAlignment="Center" TextAlignment="Center" />
 
