@@ -253,7 +253,7 @@
                                 Value="{Binding ShareVolume, UpdateSourceTrigger=PropertyChanged}"
                                 Margin="8,0,8,0" />
                         <TextBlock Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="2"
-                                   Text="{Binding ShareVolume, StringFormat={}{0:0}%}"
+                                   Text="{Binding ShareGainPercent, StringFormat={}{0:0}% output}"
                                    FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
                                    VerticalAlignment="Center" HorizontalAlignment="Right" />
 
