@@ -9,5 +9,9 @@
   <ItemGroup>
     <ProjectReference Include="..\ListenTogether.Core\ListenTogether.Core.csproj" />
     <ProjectReference Include="..\ListenTogether.Infrastructure\ListenTogether.Infrastructure.csproj" />
+    <PackageReference Include="SharpVectors.Wpf" Version="1.8.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\Icons\*.svg" />
   </ItemGroup>
 </Project>
