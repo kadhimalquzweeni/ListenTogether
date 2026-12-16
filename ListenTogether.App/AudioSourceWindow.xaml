@@ -262,7 +262,7 @@
                             <TextBlock Text="Output level" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
                         </StackPanel>
                         <ProgressBar Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100"
-                                     Value="{Binding OutputLevel}" Height="7"
+                                     Value="{Binding OutputLevel, Mode=OneWay}" Height="7"
                                      Foreground="{StaticResource AccentBrush}" Background="#343B49"
                                      BorderThickness="0" VerticalAlignment="Center"
                                      Margin="8,8,8,0"
