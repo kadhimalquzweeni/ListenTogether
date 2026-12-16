@@ -22,7 +22,7 @@
         <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,34">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Border Width="42" Height="42" CornerRadius="12" Background="#30364B" Margin="0,0,12,0">
-                    <Image Width="32" Height="32" Source="pack://application:,,,/Assets/Icons/ListenTogether.ico" Stretch="Uniform" />
+                    <Image x:Name="AppLogoImage" Width="40" Height="40" Stretch="Uniform" />
                 </Border>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="ListenTogether" FontSize="20" FontWeight="SemiBold" />
