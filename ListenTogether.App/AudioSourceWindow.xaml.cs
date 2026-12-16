@@ -4,7 +4,7 @@ using ListenTogether.Infrastructure.Audio;
 
 namespace ListenTogether.App;
 
-public partial class AudioSourceWindow : Window
+public partial class AudioSourceWindow : UserControl
 {
     private readonly AudioSourceViewModel _viewModel;
     private readonly Uri _serverUri;
@@ -22,7 +22,7 @@ public partial class AudioSourceWindow : Window
 
         DataContext = _viewModel;
         Loaded += OnLoaded;
-        Closed += OnClosed;
+
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -30,7 +30,16 @@ public partial class AudioSourceWindow : Window
         await _viewModel.RefreshAsync();
     }
 
-    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
+    public event EventHandler? BackRequested;
+
+    public async Task DisposeAsync()
+    {
+        Loaded -= OnLoaded;
+        try { await _viewModel.DisposeAsync(); }
+        catch { /* Teardown has been attempted; the view is leaving the visual tree. */ }
+    }
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
 
     private void OnCopyCodeClick(object sender, RoutedEventArgs e)
     {
@@ -41,9 +50,4 @@ public partial class AudioSourceWindow : Window
         System.Windows.Clipboard.SetText(details);
     }
 
-    private async void OnClosed(object? sender, EventArgs e)
-    {
-        try { await _viewModel.DisposeAsync(); }
-        catch { /* The window is already closing; teardown has been attempted. */ }
-    }
 }
