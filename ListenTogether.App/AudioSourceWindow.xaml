@@ -200,6 +200,7 @@
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
@@ -222,7 +223,51 @@
                             IsEnabled="{Binding CanEditSources}" />
                 </Grid>
 
-                <Grid Grid.Row="1">
+                <Border Grid.Row="1" Background="#191C24" BorderBrush="#303746"
+                        BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="58" />
+                            <ColumnDefinition Width="65" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Master volume"
+                                   FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource VolumeSlider}"
+                                Minimum="0" Maximum="100"
+                                Value="{Binding ShareVolume, UpdateSourceTrigger=PropertyChanged}"
+                                Margin="8,0,8,0" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="2"
+                                   Text="{Binding ShareVolume, StringFormat={}{0:0}%}"
+                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Output level"
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" Margin="0,8,0,0" />
+                        <ProgressBar Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100"
+                                     Value="{Binding OutputLevel}" Height="7"
+                                     Foreground="{StaticResource AccentBrush}" Background="#343B49"
+                                     BorderThickness="0" VerticalAlignment="Center"
+                                     Margin="8,8,8,0"
+                                     ToolTip="{Binding OutputRmsLevel, StringFormat=RMS {0:0}%}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding OutputLevel, StringFormat={}{0:0}%}"
+                                   FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,8,0,0" />
+                        <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding OutputRmsLevel, StringFormat={}{0:0}%}"
+                                   FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,8,0,0"
+                                   ToolTip="Average RMS level" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="2">
                     <StackPanel Visibility="{Binding IsSystemAudioMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <Border Background="#191C24" CornerRadius="10" Padding="18">
                             <StackPanel>
