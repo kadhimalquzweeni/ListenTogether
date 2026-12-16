@@ -180,7 +180,7 @@
             </StackPanel>
             <Button Grid.Column="1" Style="{StaticResource SmallActionButton}" Width="38" Height="36"
                     HorizontalAlignment="Right" VerticalAlignment="Top" Click="OnCloseClick" ToolTip="Close">
-                <svgc:SvgViewbox Width="15" Height="15" Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/square.svg" />
+                <TextBlock Text="×" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
             </Button>
         </Grid>
 
