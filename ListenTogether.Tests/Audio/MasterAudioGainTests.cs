@@ -40,7 +40,7 @@ public sealed class MasterAudioGainTests
 
         var output = MasterAudioGain.Apply(input, 2f);
 
-        Assert.Equal([-0.5f, 0.5f], output);
+        Assert.Equal(new[] { -0.5f, 0.5f }, output);
     }
 
     [Fact]
