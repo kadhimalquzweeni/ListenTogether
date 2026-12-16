@@ -8,6 +8,7 @@
         MinWidth="820"
         MinHeight="600"
         WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
         Background="{StaticResource WindowBackgroundBrush}"
         Foreground="{StaticResource TextPrimaryBrush}">
     <Grid Margin="34">
