@@ -234,7 +234,7 @@
                         BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,14">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="125" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="58" />
                             <ColumnDefinition Width="65" />
