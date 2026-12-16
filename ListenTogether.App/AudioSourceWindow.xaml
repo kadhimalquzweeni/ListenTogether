@@ -1,12 +1,8 @@
-<Window x:Class="ListenTogether.App.AudioSourceWindow"
+<UserControl x:Class="ListenTogether.App.AudioSourceWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:ListenTogether.App"
         xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
-        Title="Choose audio sources — ListenTogether"
-        Icon="pack://application:,,,/Assets/Icons/ListenTogether.ico"
-        Width="960" Height="760" MinWidth="820" MinHeight="640"
-        WindowStartupLocation="CenterOwner"
         Background="{StaticResource WindowBackgroundBrush}"
         Foreground="{StaticResource TextPrimaryBrush}">
     <Window.Resources>
@@ -399,4 +395,4 @@
             </Button>
         </Grid>
     </Grid>
-</Window>
+</UserControl>
