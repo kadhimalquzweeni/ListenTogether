@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
         Title="ListenTogether"
+        Icon="pack://application:,,,/Assets/Icons/ListenTogether.ico"
         Width="1040"
         Height="700"
         MinWidth="820"
