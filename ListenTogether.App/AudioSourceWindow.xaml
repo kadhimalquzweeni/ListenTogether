@@ -251,7 +251,7 @@
                                 Margin="8,0,8,0" />
                         <TextBlock Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="2"
                                    Text="{Binding ShareGainPercent, StringFormat={}{0:0}%}"
-                                   FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="12" FontWeight="SemiBold"
                                    VerticalAlignment="Center" HorizontalAlignment="Right" />
 
                         <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,8,0,0">
