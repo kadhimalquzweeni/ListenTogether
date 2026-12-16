@@ -43,7 +43,7 @@ public sealed class AudioSourceViewModel : INotifyPropertyChanged, IAsyncDisposa
     private string _sessionCode = string.Empty;
     private double _outputLevel;
     private double _outputRmsLevel;
-    private double _shareVolume = 100;
+    private double _shareVolume = 50;
     private int _currentBitrate = AdaptiveBitrateController.DefaultBitrate;
     private int _participantCount;
     private long _packetSequence;
@@ -190,8 +190,15 @@ public sealed class AudioSourceViewModel : INotifyPropertyChanged, IAsyncDisposa
     public double ShareVolume
     {
         get => _shareVolume;
-        set => SetProperty(ref _shareVolume, Math.Clamp(value, 0, 100));
+        set
+        {
+            if (SetProperty(ref _shareVolume, Math.Clamp(value, 0, 100)))
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ShareGainPercent)));
+        }
     }
+
+    /// <summary>Effective output gain shown in the host UI; 50 slider points equal 100% signal level.</summary>
+    public double ShareGainPercent => ShareVolume * 2d;
 
     public int CurrentBitrate
     {
@@ -539,17 +546,10 @@ public sealed class AudioSourceViewModel : INotifyPropertyChanged, IAsyncDisposa
     {
         try
         {
-            var volume = (float)(ShareVolume / 100d);
-            var samples = frame.Samples.Span;
-            AudioFrame encodeFrame = frame;
-            if (volume < 0.9999f)
-            {
-                var scaled = new float[samples.Length];
-                for (var index = 0; index < samples.Length; index++)
-                    scaled[index] = samples[index] * volume;
-                encodeFrame = new AudioFrame(scaled, frame.Format, frame.CapturedAtUtc);
-                samples = encodeFrame.Samples.Span;
-            }
+            var gain = MasterAudioGain.FromSliderPercent(ShareVolume);
+            var scaledSamples = MasterAudioGain.Apply(frame.Samples.Span, gain);
+            var encodeFrame = new AudioFrame(scaledSamples, frame.Format, frame.CapturedAtUtc);
+            var samples = encodeFrame.Samples.Span;
 
             var level = AudioLevelMeter.Measure(samples);
             var now = Stopwatch.GetTimestamp();
