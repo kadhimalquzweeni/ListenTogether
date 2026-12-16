@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using ListenTogether.App.ViewModels;
 using ListenTogether.Infrastructure.Audio;
 
