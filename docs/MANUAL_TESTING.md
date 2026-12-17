@@ -4,7 +4,7 @@ This guide covers the direct-only media implementation. SignalR is used for sess
 
 ## 1. Get the Windows desktop package
 
-After a successful Windows CI run, open the repository's **Actions** tab, select the latest successful **.NET** workflow on `master`, and download the `ListenTogether-win-x64` artifact. Extract it and run `ListenTogether.App.exe`.
+After a successful Windows CI run, open the repository's **Actions** tab, select the latest successful **.NET** workflow on `master`, and download the `Listen-Together-win-x64` artifact. Extract it and run `Listen Together.exe`.
 
 The workflow also publishes a `ListenTogether-Relay-win-x64` artifact containing the Windows signalling/STUN server executable. The word "Relay" in that historical artifact name does not mean it relays audio. Artifacts are retained by GitHub Actions for 14 days.
 
@@ -26,7 +26,7 @@ For the Windows home-hosting setup, follow [HOME_PC_HOSTING.md](HOME_PC_HOSTING.
 
 ## 3. Test two desktops on the same LAN
 
-1. Start ListenTogether on both desktops.
+1. Start Listen Together on both desktops.
 2. Set both server URLs to the same LAN address.
 3. On the host desktop, create a session.
 4. Select system audio or one or more application audio sources, then start sharing.
