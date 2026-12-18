@@ -200,7 +200,7 @@
                             <TextBlock Text="Master volume" FontSize="12" FontWeight="SemiBold" />
                         </StackPanel>
                         <Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource VolumeSlider}"
-                                Minimum="0" Maximum="100" TickFrequency="20" Tag="20" IsSnapToTickEnabled="True"
+                                Minimum="0" Maximum="100" TickFrequency="20" Tag="20" IsSnapToTickEnabled="False"
                                 Value="{Binding ShareVolume, UpdateSourceTrigger=PropertyChanged}"
                                 Margin="8,0,8,0" />
                         <TextBlock Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="2"
