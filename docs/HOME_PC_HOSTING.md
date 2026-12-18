@@ -7,7 +7,7 @@ This guide runs the signalling service and self-hosted STUN service on your Wind
 ## Requirements
 
 - Windows 10/11 x64.
-- .NET 10 SDK to publish locally. The desktop app automatically publishes the server on the first Start Server attempt if it is missing.
+- The GitHub release includes the Windows home-server executable and startup scripts inside the single desktop EXE, so a .NET SDK is not needed to host from the release build. The .NET 10 SDK is only needed when running from a source checkout and the server has not been published yet.
 - Caddy 2.10 or later for Windows.
 - Router administrator access and a public IPv4 address. Your router's WAN IPv4 must match the public IPv4 detected by the launcher; otherwise your ISP or another upstream router may be using NAT.
 - A static/reserved LAN IPv4 address for the server PC.
