@@ -48,7 +48,7 @@ public sealed class BoundedPcmWaveProviderTests
         {
             Volume = 5f
         };
-        float[] source = [0.1f, -0.1f];
+        float[] source = [0.1f, -0.1f, 1f, -1f];
         var sourceBytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(source.AsSpan()).ToArray();
         var destination = new byte[sourceBytes.Length];
 
@@ -58,6 +58,8 @@ public sealed class BoundedPcmWaveProviderTests
         var output = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, float>(destination);
         Assert.Equal(0.5f, output[0]);
         Assert.Equal(-0.5f, output[1]);
+        Assert.InRange(output[2], 0.99f, 1f);
+        Assert.InRange(output[3], -1f, -0.99f);
     }
 
     [Fact]
