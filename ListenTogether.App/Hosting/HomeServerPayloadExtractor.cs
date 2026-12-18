@@ -63,7 +63,7 @@ public static class HomeServerPayloadExtractor
                 input.CopyTo(output);
             }
 
-            if (!HasRequiredFiles(temporaryDirectory))
+            if (!HasPayloadFiles(temporaryDirectory))
                 throw new InvalidDataException("The embedded home-server package is incomplete.");
 
             File.WriteAllText(Path.Combine(temporaryDirectory, ".payload-ready"), fingerprint);
@@ -81,6 +81,8 @@ public static class HomeServerPayloadExtractor
     }
 
     private static bool HasRequiredFiles(string root) =>
-        RequiredFiles.All(relativePath => File.Exists(Path.Combine(root, relativePath))) &&
-        File.Exists(Path.Combine(root, ".payload-ready"));
+        HasPayloadFiles(root) && File.Exists(Path.Combine(root, ".payload-ready"));
+
+    private static bool HasPayloadFiles(string root) =>
+        RequiredFiles.All(relativePath => File.Exists(Path.Combine(root, relativePath)));
 }
