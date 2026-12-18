@@ -18,8 +18,8 @@ public sealed class HomeServerPayloadExtractorTests : IDisposable
         Assert.True(File.Exists(Path.Combine(firstPath, "deploy", "Caddyfile.windows")));
         Assert.True(File.Exists(Path.Combine(firstPath, "artifacts", "server", "ListenTogether.Server.exe")));
 
-        using var secondPayload = CreatePayload();
-        var secondPath = HomeServerPayloadExtractor.Extract(secondPayload, _root);
+        payload.Position = 0;
+        var secondPath = HomeServerPayloadExtractor.Extract(payload, _root);
         Assert.Equal(firstPath, secondPath);
     }
 
