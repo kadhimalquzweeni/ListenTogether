@@ -43,7 +43,7 @@ public sealed class AudioSourceViewModel : INotifyPropertyChanged, IAsyncDisposa
     private string _sessionCode = string.Empty;
     private double _outputLevel;
     private double _outputRmsLevel;
-    private double _shareVolume = 50;
+    private double _shareVolume = 20;
     private int _currentBitrate = AdaptiveBitrateController.DefaultBitrate;
     private int _participantCount;
     private long _packetSequence;
@@ -197,8 +197,8 @@ public sealed class AudioSourceViewModel : INotifyPropertyChanged, IAsyncDisposa
         }
     }
 
-    /// <summary>Effective output gain shown in the host UI; 50 slider points equal 100% signal level.</summary>
-    public double ShareGainPercent => ShareVolume * 2d;
+    /// <summary>Effective output gain shown in the host UI; 20 slider points equal 100% signal level.</summary>
+    public double ShareGainPercent => ShareVolume * 5d;
 
     public int CurrentBitrate
     {
