@@ -185,7 +185,7 @@ public sealed class HomeServerLauncher : IHomeServerLauncher
                 Path.Combine(localApplicationData, "ListenTogether"));
         }
         catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException or InvalidDataException)
+            exception is IOException or UnauthorizedAccessException)
         {
             return null;
         }
