@@ -54,9 +54,9 @@
         <Style x:Key="VolumeSlider" TargetType="Slider">
             <Setter Property="Height" Value="32" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="TickFrequency" Value="100" />
+            <Setter Property="TickFrequency" Value="10" />
             <Setter Property="Tag" Value="100" />
-            <Setter Property="IsSnapToTickEnabled" Value="True" />
+            <Setter Property="IsSnapToTickEnabled" Value="False" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
