@@ -57,8 +57,8 @@ public sealed class WasapiAudioPlayback : IAsyncDisposable
     /// <summary>Listener-local playback volume; this never changes the host's shared mix.</summary>
     public float Volume
     {
-        get => _player.Volume;
-        set => _player.Volume = Math.Clamp(value, 0f, 1f);
+        get => _buffer.Volume;
+        set => _buffer.Volume = value;
     }
 
     public bool IsMuted
@@ -117,6 +117,7 @@ public sealed class BoundedPcmWaveProvider : IWaveProvider
     private int _readPosition;
     private int _writePosition;
     private int _count;
+    private float _volume = 1f;
 
     public BoundedPcmWaveProvider(WaveFormat waveFormat, TimeSpan bufferDuration)
     {
@@ -135,6 +136,13 @@ public sealed class BoundedPcmWaveProvider : IWaveProvider
     public WaveFormat WaveFormat { get; }
     public int CapacityBytes => _buffer.Length;
     public int BufferedBytes { get { lock (_sync) return _count; } }
+
+    /// <summary>Local playback gain from 0x to 5x, applied after samples leave the queue.</summary>
+    public float Volume
+    {
+        get => Volatile.Read(ref _volume);
+        set => Volatile.Write(ref _volume, Math.Clamp(float.IsFinite(value) ? value : 0f, 0f, 5f));
+    }
 
     public void AddSamples(ReadOnlySpan<byte> samples)
     {
@@ -168,6 +176,17 @@ public sealed class BoundedPcmWaveProvider : IWaveProvider
             var bytesToRead = Math.Min(destination.Length, _count);
             CopyFromRing(destination[..bytesToRead]);
             destination[bytesToRead..].Clear();
+
+            if (WaveFormat.Encoding == WaveFormatEncoding.IeeeFloat &&
+                WaveFormat.BitsPerSample == 32 &&
+                bytesToRead >= sizeof(float))
+            {
+                var sampleBytes = bytesToRead - bytesToRead % sizeof(float);
+                MasterAudioGain.ApplyInPlace(
+                    MemoryMarshal.Cast<byte, float>(destination[..sampleBytes]),
+                    Volume);
+            }
+
             _count -= bytesToRead;
             return destination.Length;
         }
