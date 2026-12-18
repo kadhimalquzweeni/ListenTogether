@@ -43,7 +43,7 @@ public static class HomeServerPayloadExtractor
 
             foreach (var entry in archive.Entries)
             {
-                var relativePath = entry.FullName.Replace('/', Path.DirectorySeparatorChar).Replace('\\\\', Path.DirectorySeparatorChar);
+                var relativePath = entry.FullName.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
                 if (string.IsNullOrWhiteSpace(relativePath))
                     continue;
 
