@@ -42,6 +42,37 @@ public sealed class BoundedPcmWaveProviderTests
     }
 
     [Fact]
+    public void Read_AppliesListenerLocalGainAndSoftLimitsBoostedSamples()
+    {
+        var provider = new BoundedPcmWaveProvider(Format, TimeSpan.FromMilliseconds(20))
+        {
+            Volume = 5f
+        };
+        float[] source = [0.1f, -0.1f];
+        var sourceBytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(source.AsSpan()).ToArray();
+        var destination = new byte[sourceBytes.Length];
+
+        provider.AddSamples(sourceBytes);
+        provider.Read(destination);
+
+        var output = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, float>(destination);
+        Assert.Equal(0.5f, output[0]);
+        Assert.Equal(-0.5f, output[1]);
+    }
+
+    [Fact]
+    public void Volume_ClampsToSupportedZeroThroughFiveTimesRange()
+    {
+        var provider = new BoundedPcmWaveProvider(Format, TimeSpan.FromMilliseconds(20));
+
+        provider.Volume = 8f;
+        Assert.Equal(5f, provider.Volume);
+
+        provider.Volume = -1f;
+        Assert.Equal(0f, provider.Volume);
+    }
+
+    [Fact]
     public void Clear_RemovesAllBufferedSamples()
     {
         var provider = new BoundedPcmWaveProvider(Format, TimeSpan.FromMilliseconds(20));
