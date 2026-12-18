@@ -16,15 +16,21 @@ public static class MasterAudioGain
 
     public static float[] Apply(ReadOnlySpan<float> samples, float gain)
     {
+        var output = samples.ToArray();
+        ApplyInPlace(output, gain);
+        return output;
+    }
+
+    public static void ApplyInPlace(Span<float> samples, float gain)
+    {
         gain = Math.Clamp(float.IsFinite(gain) ? gain : 0f, 0f, MaximumGain);
-        var output = new float[samples.Length];
 
         for (var index = 0; index < samples.Length; index++)
         {
             var sample = samples[index];
             if (!float.IsFinite(sample))
             {
-                output[index] = 0f;
+                samples[index] = 0f;
                 continue;
             }
 
@@ -36,9 +42,7 @@ public static class MasterAudioGain
                     MathF.Tanh((magnitude - LimiterKneeStart) / LimiterKneeWidth);
             }
 
-            output[index] = MathF.CopySign(Math.Min(magnitude, 1f), amplified);
+            samples[index] = MathF.CopySign(Math.Min(magnitude, 1f), amplified);
         }
-
-        return output;
     }
 }
