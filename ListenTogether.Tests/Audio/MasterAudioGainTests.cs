@@ -6,18 +6,19 @@ public sealed class MasterAudioGainTests
 {
     [Theory]
     [InlineData(0, 0f)]
-    [InlineData(25, 0.5f)]
-    [InlineData(50, 1f)]
-    [InlineData(75, 1.5f)]
-    [InlineData(100, 2f)]
-    public void FromSliderPercent_MapsSliderToZeroThroughTwoTimesGain(double sliderPercent, float expected)
+    [InlineData(20, 1f)]
+    [InlineData(40, 2f)]
+    [InlineData(60, 3f)]
+    [InlineData(80, 4f)]
+    [InlineData(100, 5f)]
+    public void FromSliderPercent_MapsSliderToZeroThroughFiveTimesGain(double sliderPercent, float expected)
     {
         Assert.Equal(expected, MasterAudioGain.FromSliderPercent(sliderPercent));
     }
 
     [Theory]
     [InlineData(-10, 0f)]
-    [InlineData(150, 2f)]
+    [InlineData(150, 5f)]
     public void FromSliderPercent_ClampsOutOfRangeValues(double sliderPercent, float expected)
     {
         Assert.Equal(expected, MasterAudioGain.FromSliderPercent(sliderPercent));
@@ -34,11 +35,11 @@ public sealed class MasterAudioGainTests
     }
 
     [Fact]
-    public void Apply_AtMaximumGain_DoublesModerateSamples()
+    public void Apply_AtMaximumGain_QuintuplesModerateSamples()
     {
-        float[] input = [-0.25f, 0.25f];
+        float[] input = [-0.1f, 0.1f];
 
-        var output = MasterAudioGain.Apply(input, 2f);
+        var output = MasterAudioGain.Apply(input, 5f);
 
         Assert.Equal(new[] { -0.5f, 0.5f }, output);
     }
@@ -48,7 +49,7 @@ public sealed class MasterAudioGainTests
     {
         float[] input = [-1f, -0.75f, 0.75f, 1f];
 
-        var output = MasterAudioGain.Apply(input, 2f);
+        var output = MasterAudioGain.Apply(input, 5f);
 
         Assert.All(output, sample => Assert.InRange(sample, -1f, 1f));
         Assert.True(output[0] < 0f);
