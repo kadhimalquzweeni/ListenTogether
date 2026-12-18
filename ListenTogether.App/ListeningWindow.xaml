@@ -52,9 +52,10 @@
                                    FontSize="14" FontWeight="SemiBold" Foreground="White"
                                    VerticalAlignment="Center" />
                     </Grid>
-                    <Slider Minimum="0" Maximum="100" Value="{Binding Volume, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            TickFrequency="5" IsSnapToTickEnabled="False" />
-                    <TextBlock Text="Adjusts playback volume on this device only."
+                    <Slider Minimum="0" Maximum="500" Value="{Binding Volume, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            TickFrequency="25" IsSnapToTickEnabled="False"
+                            ToolTip="Boosts audio locally up to five times its normal level." />
+                    <TextBlock Text="Local playback only. Higher levels may sound distorted when the audio is already loud."
                                FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
                                Margin="0,6,0,0" HorizontalAlignment="Center" />
                 </StackPanel>
