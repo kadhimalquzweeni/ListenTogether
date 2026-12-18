@@ -34,9 +34,15 @@
                 <StackPanel Margin="0,0,12,0">
                     <TextBlock Text="SERVER ADDRESS" FontSize="9" FontWeight="SemiBold"
                                Foreground="#858DA0" Margin="2,0,0,4" />
-                    <TextBox Style="{StaticResource DarkTextBox}" Width="220" FontSize="11"
-                             Text="{Binding ServerUrl, UpdateSourceTrigger=PropertyChanged}"
-                             ToolTip="Your ListenTogether relay URL (for local testing, http://localhost:5000)" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox Style="{StaticResource DarkTextBox}" Width="174" FontSize="11"
+                                 Text="{Binding ServerUrl, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Your Listen Together server address. Your friend should enter this same address." />
+                        <Button Click="OnCopyServerAddressClick" Content="Copy"
+                                Style="{StaticResource SecondaryButton}" Margin="6,0,0,0"
+                                Padding="10,5" MinWidth="48"
+                                ToolTip="Copy this server address so you can send it to your friend." />
+                    </StackPanel>
                 </StackPanel>
                 <StackPanel>
                     <TextBlock Text="YOUR NAME" FontSize="9" FontWeight="SemiBold"
@@ -110,7 +116,7 @@
                 <StackPanel>
                     <TextBlock Text="HOST YOUR SERVER" FontSize="10" FontWeight="SemiBold"
                                Foreground="#858DA0" Margin="0,0,0,8" />
-                    <TextBlock Text="Start or stop the signalling server, STUN and secure HTTPS endpoint on this PC."
+                    <TextBlock Text="Start or stop the signalling server, STUN and secure HTTPS endpoint on this PC. Friends can use the server address above to host their own audio sessions through this server. Keep this PC running while they host."
                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"
                                TextWrapping="Wrap" Margin="0,0,0,12" />
                     <Grid>
