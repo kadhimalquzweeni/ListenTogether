@@ -58,6 +58,19 @@ public sealed class MasterAudioGainTests
     }
 
     [Fact]
+    public void ApplyInPlace_AtFiveTimesGainAmplifiesAndSoftLimitsWithoutAllocatingOutput()
+    {
+        float[] samples = [0.1f, -0.1f, 1f, float.NaN];
+
+        MasterAudioGain.ApplyInPlace(samples, 5f);
+
+        Assert.Equal(0.5f, samples[0]);
+        Assert.Equal(-0.5f, samples[1]);
+        Assert.InRange(samples[2], 0.99f, 1f);
+        Assert.Equal(0f, samples[3]);
+    }
+
+    [Fact]
     public void Apply_ReplacesNonFiniteSamplesWithSilence()
     {
         float[] input = [float.NaN, float.PositiveInfinity, 0.25f];
