@@ -51,6 +51,72 @@
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
         </Style>
 
+        <Style x:Key="VolumeSlider" TargetType="Slider">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TickFrequency" Value="10" />
+            <Setter Property="Tag" Value="100" />
+            <Setter Property="IsSnapToTickEnabled" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Height="32">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="20" />
+                                <RowDefinition Height="12" />
+                            </Grid.RowDefinitions>
+                            <Track x:Name="PART_Track" Grid.Row="0"
+                                   Minimum="{TemplateBinding Minimum}"
+                                   Maximum="{TemplateBinding Maximum}"
+                                   Value="{TemplateBinding Value}">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.DecreaseLarge}"
+                                                  CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                                  Focusable="False" IsTabStop="False" Height="4">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="4" CornerRadius="2" Background="{StaticResource AccentBrush}" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="14" Height="14">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse Fill="#F4F5FA" Stroke="{StaticResource AccentBrush}" StrokeThickness="2" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.IncreaseLarge}"
+                                                  CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                                  Focusable="False" IsTabStop="False" Height="4">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="4" CornerRadius="2" Background="#414858" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                            <Grid Grid.Row="1" IsHitTestVisible="False">
+                                <TickBar Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                                         TickFrequency="{Binding TickFrequency, RelativeSource={RelativeSource TemplatedParent}}"
+                                         ReservedSpace="14" Placement="Bottom" Fill="#667085"
+                                         Height="5" VerticalAlignment="Bottom" />
+                                <TickBar Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                                         TickFrequency="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                         ReservedSpace="14" Placement="Bottom" Fill="#F4F5FA"
+                                         Height="10" VerticalAlignment="Bottom" />
+                            </Grid>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="DarkTextBox" TargetType="TextBox">
             <Setter Property="Background" Value="#171A21" />
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
