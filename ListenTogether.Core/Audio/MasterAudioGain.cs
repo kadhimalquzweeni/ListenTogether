@@ -1,8 +1,8 @@
 namespace ListenTogether.Core.Audio;
 
 /// <summary>
-/// Converts the host's 0–100 master slider into 0–500% linear gain and applies
-/// a gentle soft-knee limiter before PCM is passed to the Opus encoder.
+/// Provides up to 5x local audio gain with a gentle soft-knee limiter.
+
 /// </summary>
 public static class MasterAudioGain
 {
