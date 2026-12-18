@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 
 namespace ListenTogether.App.Hosting;
 
@@ -26,7 +27,7 @@ public sealed class HomeServerLauncher : IHomeServerLauncher
 
         var repositoryRoot = FindRepositoryRoot();
         if (repositoryRoot is null)
-            return new(false, "Couldn't find scripts\\home-server\\Start-Server.ps1. Run ListenTogether from its repository folder, or set LISTENTOGETHER_HOME_SERVER_ROOT to that folder.");
+            return new(false, "The home-server files are unavailable. Download the complete Listen Together release, or set LISTENTOGETHER_HOME_SERVER_ROOT to your repository folder.");
 
         var scriptPath = Path.Combine(repositoryRoot, "scripts", "home-server", "Start-Server.ps1");
         if (!File.Exists(scriptPath))
@@ -108,7 +109,7 @@ public sealed class HomeServerLauncher : IHomeServerLauncher
 
         var repositoryRoot = FindRepositoryRoot();
         if (repositoryRoot is null)
-            return new(false, "Couldn't find scripts\\home-server\\Stop-Server.ps1. Run ListenTogether from its repository folder, or set LISTENTOGETHER_HOME_SERVER_ROOT to that folder.");
+            return new(false, "The home-server files are unavailable. Download the complete Listen Together release, or set LISTENTOGETHER_HOME_SERVER_ROOT to your repository folder.");
 
         var scriptPath = Path.Combine(repositoryRoot, "scripts", "home-server", "Stop-Server.ps1");
         if (!File.Exists(scriptPath))
@@ -163,9 +164,34 @@ public sealed class HomeServerLauncher : IHomeServerLauncher
             }
         }
 
-        return null;
+        return ExtractBundledPayload();
+    }
+
+    private static string? ExtractBundledPayload()
+    {
+        var assembly = typeof(HomeServerLauncher).Assembly;
+        using var payloadStream = assembly.GetManifestResourceStream("ListenTogether.HomeServerPayload.zip");
+        if (payloadStream is null)
+            return null;
+
+        var localApplicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        if (string.IsNullOrWhiteSpace(localApplicationData))
+            return null;
+
+        try
+        {
+            return HomeServerPayloadExtractor.Extract(
+                payloadStream,
+                Path.Combine(localApplicationData, "ListenTogether"));
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            return null;
+        }
     }
 
     private static bool HasStartupScript(string path) =>
+        Directory.Exists(path) &&
         File.Exists(Path.Combine(path, "scripts", "home-server", "Start-Server.ps1"));
 }
