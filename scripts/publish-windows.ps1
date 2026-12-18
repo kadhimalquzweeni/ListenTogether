@@ -9,9 +9,9 @@ try {
 
     New-Item -ItemType Directory -Force artifacts/release | Out-Null
     Rename-Item artifacts/publish/ListenTogether.App.exe "Listen Together.exe"
-    Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/release/Listen-Together-win-x64.zip -Force
+    Copy-Item "artifacts/publish/Listen Together.exe" "artifacts/release/Listen Together.exe" -Force
 
-    Write-Host "Created artifacts/release/Listen-Together-win-x64.zip"
+    Write-Host "Created artifacts/release/Listen Together.exe"
 }
 finally {
     Pop-Location
