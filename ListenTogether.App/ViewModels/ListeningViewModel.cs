@@ -79,7 +79,7 @@ public sealed class ListeningViewModel : INotifyPropertyChanged, IAsyncDisposabl
         get => _volume;
         set
         {
-            if (SetProperty(ref _volume, Math.Clamp(value, 0, 100)) && _playback is not null)
+            if (SetProperty(ref _volume, Math.Clamp(value, 0, 500)) && _playback is not null)
                 _playback.Volume = (float)(_volume / 100d);
         }
     }
