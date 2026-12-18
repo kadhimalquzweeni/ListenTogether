@@ -54,7 +54,7 @@
                     </Grid>
                     <Slider Style="{StaticResource VolumeSlider}" Minimum="0" Maximum="500"
                             Value="{Binding Volume, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            TickFrequency="100" Tag="100" IsSnapToTickEnabled="True"
+                            TickFrequency="100" Tag="100" IsSnapToTickEnabled="False"
                             ToolTip="Boosts audio locally up to five times its normal level." />
                     <TextBlock Text="Local playback only. Higher levels may sound distorted when the audio is already loud."
                                FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
