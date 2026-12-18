@@ -182,9 +182,13 @@ public sealed class BoundedPcmWaveProvider : IWaveProvider
                 bytesToRead >= sizeof(float))
             {
                 var sampleBytes = bytesToRead - bytesToRead % sizeof(float);
-                MasterAudioGain.ApplyInPlace(
-                    MemoryMarshal.Cast<byte, float>(destination[..sampleBytes]),
-                    Volume);
+                var volume = Volume;
+                if (volume != 1f)
+                {
+                    MasterAudioGain.ApplyInPlace(
+                        MemoryMarshal.Cast<byte, float>(destination[..sampleBytes]),
+                        volume);
+                }
             }
 
             _count -= bytesToRead;
