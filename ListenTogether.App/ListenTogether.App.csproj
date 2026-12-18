@@ -17,5 +17,8 @@
   <ItemGroup>
     <Resource Include="Assets\Icons\*.svg" />
     <Resource Include="Assets\Icons\ListenTogether.ico" />
+    <EmbeddedResource Include="..\artifacts\home-server-payload.zip"
+                      LogicalName="ListenTogether.HomeServerPayload.zip"
+                      Condition="Exists('..\artifacts\home-server-payload.zip')" />
   </ItemGroup>
 </Project>
