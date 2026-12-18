@@ -6,7 +6,7 @@ on:
       tag_name:
         description: "Release tag to create"
         required: true
-        default: "v0.1.2-preview"
+        default: "v0.1.3-preview"
         type: string
   push:
     tags:
