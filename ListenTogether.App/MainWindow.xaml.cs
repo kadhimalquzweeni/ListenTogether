@@ -52,6 +52,31 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnCopyServerAddressClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel ||
+            !Uri.TryCreate(viewModel.ServerUrl?.Trim(), UriKind.Absolute, out var serverUri) ||
+            serverUri.Scheme is not ("http" or "https"))
+        {
+            System.Windows.MessageBox.Show(this, "Enter a valid HTTP or HTTPS server address first.",
+                "Listen Together", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try
+        {
+            System.Windows.Clipboard.SetText(serverUri.ToString().TrimEnd('/'));
+            System.Windows.MessageBox.Show(this,
+                "Server address copied. Send it to your friend so they can use your server when creating a session.",
+                "Listen Together", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.ExternalException or InvalidOperationException)
+        {
+            System.Windows.MessageBox.Show(this, "Couldn't copy the server address. Please try again.",
+                "Listen Together", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void OnCopyHostingDetailsClick(object sender, RoutedEventArgs e)
     {
         if (DataContext is not MainViewModel viewModel ||
