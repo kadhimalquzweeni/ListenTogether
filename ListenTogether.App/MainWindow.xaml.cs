@@ -70,6 +70,7 @@ public partial class MainWindow : Window
     }
 
     private AudioSourceWindow? _activeAudioSourceView;
+    private ListeningWindow? _activeListeningView;
 
     private void OnCreateSessionRequested(object? sender, EventArgs e)
     {
@@ -88,14 +89,23 @@ public partial class MainWindow : Window
 
     private async void OnMainWindowClosed(object? sender, EventArgs e)
     {
-        if (_activeAudioSourceView is null)
-            return;
+        if (_activeAudioSourceView is not null)
+        {
+            var hostView = _activeAudioSourceView;
+            _activeAudioSourceView = null;
+            hostView.BackRequested -= OnAudioSourceBackRequested;
+            SessionView.Content = null;
+            await hostView.DisposeAsync();
+        }
 
-        var view = _activeAudioSourceView;
-        _activeAudioSourceView = null;
-        view.BackRequested -= OnAudioSourceBackRequested;
-        SessionView.Content = null;
-        await view.DisposeAsync();
+        if (_activeListeningView is not null)
+        {
+            var listenerView = _activeListeningView;
+            _activeListeningView = null;
+            listenerView.BackRequested -= OnListeningBackRequested;
+            SessionView.Content = null;
+            await listenerView.DisposeAsync();
+        }
     }
 
     private async void OnAudioSourceBackRequested(object? sender, EventArgs e)
@@ -120,7 +130,26 @@ public partial class MainWindow : Window
         if (serverUri is null)
             return;
 
-        var window = new ListeningWindow(serverUri, viewModel.DisplayName, viewModel.SessionCode) { Owner = this };
-        window.ShowDialog();
+        if (_activeAudioSourceView is not null || _activeListeningView is not null)
+            return;
+
+        _activeListeningView = new ListeningWindow(serverUri, viewModel.DisplayName, viewModel.SessionCode);
+        _activeListeningView.BackRequested += OnListeningBackRequested;
+        HomeView.Visibility = Visibility.Collapsed;
+        SessionView.Content = _activeListeningView;
+        SessionView.Visibility = Visibility.Visible;
+    }
+    private async void OnListeningBackRequested(object? sender, EventArgs e)
+    {
+        if (_activeListeningView is null)
+            return;
+
+        var view = _activeListeningView;
+        _activeListeningView = null;
+        view.BackRequested -= OnListeningBackRequested;
+        SessionView.Content = null;
+        SessionView.Visibility = Visibility.Collapsed;
+        HomeView.Visibility = Visibility.Visible;
+        await view.DisposeAsync();
     }
 }
