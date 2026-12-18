@@ -1,18 +1,18 @@
 namespace ListenTogether.Core.Audio;
 
 /// <summary>
-/// Converts the host's 0–100 master slider into 0–200% linear gain and applies
+/// Converts the host's 0–100 master slider into 0–500% linear gain and applies
 /// a gentle soft-knee limiter before PCM is passed to the Opus encoder.
 /// </summary>
 public static class MasterAudioGain
 {
-    private const float SliderMidpoint = 50f;
-    private const float MaximumGain = 2f;
+    private const float SliderMaximum = 100f;
+    private const float MaximumGain = 5f;
     private const float LimiterKneeStart = 0.9f;
     private const float LimiterKneeWidth = 0.1f;
 
     public static float FromSliderPercent(double sliderPercent)
-        => (float)(Math.Clamp(sliderPercent, 0d, 100d) / SliderMidpoint);
+        => (float)(Math.Clamp(sliderPercent, 0d, SliderMaximum) / 20d);
 
     public static float[] Apply(ReadOnlySpan<float> samples, float gain)
     {
