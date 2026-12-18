@@ -37,7 +37,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force artifacts/release | Out-Null
           Rename-Item artifacts/publish/ListenTogether.App.exe 'Listen Together.exe'
-          Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/release/Listen-Together-win-x64.zip -Force
+          Copy-Item 'artifacts/publish/Listen Together.exe' 'artifacts/release/Listen Together.exe' -Force
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
@@ -47,4 +47,4 @@ jobs:
           draft: true
           prerelease: true
           generate_release_notes: true
-          files: artifacts/release/Listen-Together-win-x64.zip
+          files: artifacts/release/Listen Together.exe
