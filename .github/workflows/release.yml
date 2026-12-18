@@ -30,6 +30,19 @@ jobs:
         run: dotnet build ListenTogether.slnx --configuration Release --no-restore
       - name: Test
         run: dotnet test ListenTogether.slnx --configuration Release --no-build --no-restore
+      - name: Publish home server
+        run: dotnet publish ListenTogether.Server/ListenTogether.Server.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output artifacts/server
+      - name: Package embedded home-server payload
+        shell: pwsh
+        run: |
+          $payloadRoot = Join-Path $PWD 'artifacts/home-server-payload'
+          New-Item -ItemType Directory -Force (Join-Path $payloadRoot 'scripts/home-server') | Out-Null
+          New-Item -ItemType Directory -Force (Join-Path $payloadRoot 'deploy') | Out-Null
+          New-Item -ItemType Directory -Force (Join-Path $payloadRoot 'artifacts/server') | Out-Null
+          Copy-Item 'scripts/home-server/*.ps1' (Join-Path $payloadRoot 'scripts/home-server') -Force
+          Copy-Item 'deploy/Caddyfile.windows' (Join-Path $payloadRoot 'deploy/Caddyfile.windows') -Force
+          Copy-Item 'artifacts/server/ListenTogether.Server.exe' (Join-Path $payloadRoot 'artifacts/server/ListenTogether.Server.exe') -Force
+          Compress-Archive -Path (Join-Path $payloadRoot '*') -DestinationPath 'artifacts/home-server-payload.zip' -Force
       - name: Publish desktop app
         run: dotnet publish ListenTogether.App/ListenTogether.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output artifacts/publish
       - name: Package
