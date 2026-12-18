@@ -54,9 +54,9 @@
         <Style x:Key="VolumeSlider" TargetType="Slider">
             <Setter Property="Height" Value="32" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="TickFrequency" Value="10" />
+            <Setter Property="TickFrequency" Value="100" />
             <Setter Property="Tag" Value="100" />
-            <Setter Property="IsSnapToTickEnabled" Value="False" />
+            <Setter Property="IsSnapToTickEnabled" Value="True" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
@@ -103,7 +103,7 @@
                             </Track>
                             <Grid Grid.Row="1" IsHitTestVisible="False">
                                 <TickBar Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
-                                         TickFrequency="{Binding TickFrequency, RelativeSource={RelativeSource TemplatedParent}}"
+                                         TickFrequency="10"
                                          ReservedSpace="14" Placement="Bottom" Fill="#667085"
                                          Height="5" VerticalAlignment="Bottom" />
                                 <TickBar Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
