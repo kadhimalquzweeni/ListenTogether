@@ -2,7 +2,6 @@ namespace ListenTogether.Core.Audio;
 
 /// <summary>
 /// Provides up to 5x local audio gain with a gentle soft-knee limiter.
-
 /// </summary>
 public static class MasterAudioGain
 {
