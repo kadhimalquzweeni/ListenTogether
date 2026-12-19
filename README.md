@@ -16,33 +16,10 @@ The app is designed for direct audio streaming between PCs. A small signalling a
 - **Self-host the coordination server:** run the signalling and STUN services on a Windows PC, or let friends use your server to host their own sessions.
 
 ## UI preview
-
-Screenshots of the Listen Together desktop app will appear here.
-
-<!--
-To add screenshots:
-1. Create the docs/images/ folder if it does not exist.
-2. Add your screenshots using the filenames below, or update the image paths.
-3. Commit the image files to the repository.
-
-Suggested filenames:
-- ui-home.png
-- ui-host-session.png
-- ui-audio-selection.png
-- ui-listener.png
--->
-
-| Home screen | Hosting a session |
-|---|---|
-| ![Listen Together home screen](<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/3c27226c-4eb8-4353-9118-85acb6bf04bc" />
-) | ![Listen Together hosting screen](<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/b8ecf826-7ac7-4228-b081-1a8c37e65506" />
-) |
-
-| Audio source selection | Listener screen |
-|---|---|
-| ![Audio source selection](<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/f2d9d9f0-10b4-474c-ae2d-c8078a2e4a41" />
-) | ![Listener screen](<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/9fe19e4f-5938-468b-9c90-a8922493fc83" />
-) |
+<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/3c27226c-4eb8-4353-9118-85acb6bf04bc" />
+<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/b8ecf826-7ac7-4228-b081-1a8c37e65506" />
+<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/f2d9d9f0-10b4-474c-ae2d-c8078a2e4a41" />
+<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/9fe19e4f-5938-468b-9c90-a8922493fc83" />
 
 ## Download
 
