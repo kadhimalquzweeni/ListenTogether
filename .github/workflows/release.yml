@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "Release tag to create"
+        description: "Stable release tag to create"
         required: true
-        default: "v0.1.4-preview"
+        default: "v1.0.0"
         type: string
   push:
     tags:
@@ -17,21 +17,37 @@ permissions:
 
 jobs:
   publish:
+    name: Build and package Windows release
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Validate release tag
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.tag_name || github.ref_name }}
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
+            throw "Invalid release tag '$($env:RELEASE_TAG)'. Use semantic versioning, for example v1.0.0."
+          }
+
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+
       - name: Restore
         run: dotnet restore ListenTogether.slnx
+
       - name: Build
         run: dotnet build ListenTogether.slnx --configuration Release --no-restore
+
       - name: Test
         run: dotnet test ListenTogether.slnx --configuration Release --no-build --no-restore
+
       - name: Publish home server
         run: dotnet publish ListenTogether.Server/ListenTogether.Server.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output artifacts/server
+
       - name: Package embedded home-server payload
         shell: pwsh
         run: |
@@ -43,21 +59,62 @@ jobs:
           Copy-Item 'deploy/Caddyfile.windows' (Join-Path $payloadRoot 'deploy/Caddyfile.windows') -Force
           Copy-Item 'artifacts/server/ListenTogether.Server.exe' (Join-Path $payloadRoot 'artifacts/server/ListenTogether.Server.exe') -Force
           Compress-Archive -Path (Join-Path $payloadRoot '*') -DestinationPath 'artifacts/home-server-payload.zip' -Force
+          if (-not (Test-Path 'artifacts/home-server-payload.zip')) {
+            throw 'Embedded home-server payload was not created.'
+          }
+
       - name: Publish desktop app
         run: dotnet publish ListenTogether.App/ListenTogether.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output artifacts/publish
-      - name: Package
+
+      - name: Package single Windows executable
         shell: pwsh
         run: |
+          $sourceExe = 'artifacts/publish/ListenTogether.App.exe'
+          if (-not (Test-Path $sourceExe)) {
+            throw "Published desktop executable was not found: $sourceExe"
+          }
           New-Item -ItemType Directory -Force artifacts/release | Out-Null
-          Rename-Item artifacts/publish/ListenTogether.App.exe 'Listen Together.exe'
+          Move-Item $sourceExe 'artifacts/publish/Listen Together.exe' -Force
           Copy-Item 'artifacts/publish/Listen Together.exe' 'artifacts/release/Listen Together.exe' -Force
-      - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+          if (-not (Test-Path 'artifacts/release/Listen Together.exe')) {
+            throw 'Final release executable was not created.'
+          }
+          $file = Get-Item 'artifacts/release/Listen Together.exe'
+          if ($file.Length -lt 1MB) {
+            throw 'Final release executable is unexpectedly small.'
+          }
+          Write-Host "Packaged $($file.Name) ($([math]::Round($file.Length / 1MB, 2)) MB)."
+
+      - name: Create draft GitHub release
+        uses: softprops/action-gh-release@v3.0.5
         with:
           tag_name: ${{ inputs.tag_name || github.ref_name }}
           target_commitish: ${{ github.sha }}
           name: Listen Together ${{ inputs.tag_name || github.ref_name }}
+          body: |
+            ## Listen Together 1.0.0
+
+            Share live PC audio with friends over a direct, encrypted peer-to-peer connection.
+
+            ### Features
+            - Share all system audio or selected applications.
+            - Control the volume sent by the host.
+            - Let listeners adjust their own playback volume up to 500%.
+            - Create sessions and invite listeners with a session code.
+            - Use a self-hosted signalling and STUN server.
+            - Distribute the Windows application as one self-contained executable, including the home-server runtime payload.
+
+            ### Download
+            Download **Listen Together.exe** below and run it on a Windows x64 PC.
+
+            The application is unsigned. Windows SmartScreen may show an unfamiliar-app warning; only run it if you downloaded it from this official repository and trust the source.
+
+            ### Hosting requirements
+            Hosting your own server requires Caddy 2.10 or later and the network configuration described in the [home PC hosting guide](https://github.com/kadhimalquzweeni/ListenTogether/blob/master/docs/HOME_PC_HOSTING.md).
+
+            Direct peer-to-peer audio requires compatible network and firewall conditions. The application does not use a relay fallback.
           draft: true
-          prerelease: true
-          generate_release_notes: true
+          prerelease: ${{ contains(inputs.tag_name || github.ref_name, '-') }}
           files: artifacts/release/Listen Together.exe
+          fail_on_unmatched_files: true
+          overwrite_files: true
