@@ -34,11 +34,15 @@ Suggested filenames:
 
 | Home screen | Hosting a session |
 |---|---|
-| ![Listen Together home screen](docs/images/ui-home.png) | ![Listen Together hosting screen](docs/images/ui-host-session.png) |
+| ![Listen Together home screen](<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/3c27226c-4eb8-4353-9118-85acb6bf04bc" />
+) | ![Listen Together hosting screen](<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/b8ecf826-7ac7-4228-b081-1a8c37e65506" />
+) |
 
 | Audio source selection | Listener screen |
 |---|---|
-| ![Audio source selection](docs/images/ui-audio-selection.png) | ![Listener screen](docs/images/ui-listener.png) |
+| ![Audio source selection](<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/f2d9d9f0-10b4-474c-ae2d-c8078a2e4a41" />
+) | ![Listener screen](<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/9fe19e4f-5938-468b-9c90-a8922493fc83" />
+) |
 
 ## Download
 
