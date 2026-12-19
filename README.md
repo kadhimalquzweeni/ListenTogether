@@ -15,6 +15,31 @@ The app is designed for direct audio streaming between PCs. A small signalling a
 - **Opus audio:** captured audio is encoded for efficient network streaming.
 - **Self-host the coordination server:** run the signalling and STUN services on a Windows PC, or let friends use your server to host their own sessions.
 
+## UI preview
+
+Screenshots of the Listen Together desktop app will appear here.
+
+<!--
+To add screenshots:
+1. Create the docs/images/ folder if it does not exist.
+2. Add your screenshots using the filenames below, or update the image paths.
+3. Commit the image files to the repository.
+
+Suggested filenames:
+- ui-home.png
+- ui-host-session.png
+- ui-audio-selection.png
+- ui-listener.png
+-->
+
+| Home screen | Hosting a session |
+|---|---|
+| ![Listen Together home screen](docs/images/ui-home.png) | ![Listen Together hosting screen](docs/images/ui-host-session.png) |
+
+| Audio source selection | Listener screen |
+|---|---|
+| ![Audio source selection](docs/images/ui-audio-selection.png) | ![Listener screen](docs/images/ui-listener.png) |
+
 ## Download
 
 Go to the [GitHub Releases](https://github.com/kadhimalquzweeni/ListenTogether/releases) page and download **Listen Together.exe** from the latest release.
@@ -106,7 +131,7 @@ dotnet test ListenTogether.slnx -c Release --no-build
 To publish the Windows desktop executable, use the repository publishing script:
 
 ```powershell
-.\scripts\publish-windows.ps1
+.\\scripts\\publish-windows.ps1
 ```
 
 ## Current limitations
