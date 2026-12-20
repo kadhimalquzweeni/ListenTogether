@@ -1,0 +1,34 @@
+using System.Windows;
+using System.Windows.Controls;
+using ListenTogether.App.ViewModels;
+
+namespace ListenTogether.App;
+
+public partial class FriendsView : UserControl
+{
+    public event EventHandler? BackRequested;
+
+    public FriendsView()
+    {
+        InitializeComponent();
+    }
+
+    private void OnBackClick(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnCopyFriendCodeClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel || string.IsNullOrWhiteSpace(viewModel.MyFriendCode))
+        {
+            MessageBox.Show("Refresh your friends list to generate your friend code first.",
+                "Listen Together", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try { Clipboard.SetText(viewModel.MyFriendCode); }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.ExternalException or InvalidOperationException)
+        {
+            MessageBox.Show("Couldn't copy your friend code. Please try again.",
+                "Listen Together", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+}
