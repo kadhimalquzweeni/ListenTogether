@@ -50,7 +50,7 @@ public sealed class UserSettingsStore
 
             return new UserSettings(
                 discoveredServerUrl ?? uri.ToString().TrimEnd('/'),
-                settings.DisplayName.Trim(), UnprotectToken(settings.FriendAccessToken));
+                settings.DisplayName.Trim(), UnprotectToken(settings.FriendAccessToken), settings.MinimizeToTray);
         }
         catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException or JsonException)
@@ -79,7 +79,7 @@ public sealed class UserSettingsStore
         var temporaryPath = _settingsPath + ".tmp";
         try
         {
-            var normalized = new UserSettings(uri.ToString().TrimEnd('/'), settings.DisplayName.Trim(), ProtectToken(settings.FriendAccessToken));
+            var normalized = new UserSettings(uri.ToString().TrimEnd('/'), settings.DisplayName.Trim(), ProtectToken(settings.FriendAccessToken), settings.MinimizeToTray);
             File.WriteAllText(temporaryPath, JsonSerializer.Serialize(normalized, JsonOptions));
             File.Move(temporaryPath, _settingsPath, overwrite: true);
         }
@@ -137,4 +137,4 @@ public sealed class UserSettingsStore
     }
 }
 
-public sealed record UserSettings(string ServerUrl, string DisplayName, string? FriendAccessToken = null);
+public sealed record UserSettings(string ServerUrl, string DisplayName, string? FriendAccessToken = null, bool MinimizeToTray = false);
