@@ -22,6 +22,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _isStartingServer;
     private bool _isStoppingServer;
     private bool _hideServerConsole;
+    private bool _minimizeToTray;
     private string _hostingCheckResult = string.Empty;
     private bool _canCopyHostingResult;
     private readonly UserSettingsStore _settingsStore;
@@ -49,6 +50,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _serverUrl = settings.ServerUrl;
         _displayName = settings.DisplayName;
         _friendAccessToken = settings.FriendAccessToken;
+        _minimizeToTray = settings.MinimizeToTray;
 
         CreateSessionCommand = new RelayCommand(CreateSession);
         JoinSessionCommand = new RelayCommand(JoinSession, () => !string.IsNullOrWhiteSpace(SessionCode));
@@ -107,6 +109,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         get => _hideServerConsole;
         set => SetProperty(ref _hideServerConsole, value);
+    }
+
+    public bool MinimizeToTray
+    {
+        get => _minimizeToTray;
+        set => SetProperty(ref _minimizeToTray, value);
     }
 
     public string StatusMessage
@@ -281,7 +289,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public void SaveSettings()
     {
-        try { _settingsStore.Save(new UserSettings(ServerUrl, DisplayName, _friendAccessToken)); }
+        try { _settingsStore.Save(new UserSettings(ServerUrl, DisplayName, _friendAccessToken, MinimizeToTray)); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
             StatusMessage = "Couldn't save settings: " + exception.Message;
