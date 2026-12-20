@@ -237,7 +237,10 @@ public sealed class SignalRSessionClient : IAsyncDisposable, IPeerKeySignalling
     }
 }
 
-public sealed record FriendRegistration(string FriendCode, string AccessToken, string DisplayName);\npublic sealed record FriendSummary(string FriendCode, string DisplayName);\n\npublic sealed class SignalRSessionClientFactory
+public sealed record FriendRegistration(string FriendCode, string AccessToken, string DisplayName);
+public sealed record FriendSummary(string FriendCode, string DisplayName);
+
+public sealed class SignalRSessionClientFactory
 {
     public SignalRSessionClient Create(Uri serverUri) => new(serverUri);
 }

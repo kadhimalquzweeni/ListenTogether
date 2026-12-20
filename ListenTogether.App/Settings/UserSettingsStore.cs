@@ -1,5 +1,7 @@
 using System.IO;
 using System.Text.Json;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace ListenTogether.App.Settings;
 
@@ -48,7 +50,7 @@ public sealed class UserSettingsStore
 
             return new UserSettings(
                 discoveredServerUrl ?? uri.ToString().TrimEnd('/'),
-                settings.DisplayName.Trim());
+                settings.DisplayName.Trim(), UnprotectToken(settings.FriendAccessToken));
         }
         catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException or JsonException)
@@ -77,7 +79,7 @@ public sealed class UserSettingsStore
         var temporaryPath = _settingsPath + ".tmp";
         try
         {
-            var normalized = new UserSettings(uri.ToString().TrimEnd('/'), settings.DisplayName.Trim());
+            var normalized = new UserSettings(uri.ToString().TrimEnd('/'), settings.DisplayName.Trim(), ProtectToken(settings.FriendAccessToken));
             File.WriteAllText(temporaryPath, JsonSerializer.Serialize(normalized, JsonOptions));
             File.Move(temporaryPath, _settingsPath, overwrite: true);
         }
@@ -111,6 +113,20 @@ public sealed class UserSettingsStore
         }
     }
 
+    private static string? ProtectToken(string? token)
+    {
+        if (string.IsNullOrWhiteSpace(token)) return null;
+        return Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(token), null, DataProtectionScope.CurrentUser));
+    }
+
+    private static string? UnprotectToken(string? encryptedToken)
+    {
+        if (string.IsNullOrWhiteSpace(encryptedToken)) return null;
+        try { return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(encryptedToken), null, DataProtectionScope.CurrentUser)); }
+        catch (CryptographicException) { return null; }
+        catch (FormatException) { return null; }
+    }
+
     private static UserSettings CreateDefaults(string? discoveredServerUrl = null)
     {
         var displayName = Environment.UserName;
@@ -121,4 +137,4 @@ public sealed class UserSettingsStore
     }
 }
 
-public sealed record UserSettings(string ServerUrl, string DisplayName);
+public sealed record UserSettings(string ServerUrl, string DisplayName, string? FriendAccessToken = null);
