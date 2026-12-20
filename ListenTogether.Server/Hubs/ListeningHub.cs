@@ -34,6 +34,37 @@ public sealed class ListeningHub(SessionRegistry sessions, FriendDirectory frien
         catch (UnauthorizedAccessException ex) { throw new HubException(ex.Message); }
     }
 
+
+    public Task RegisterFriendPresence(string accessToken)
+    {
+        try
+        {
+            var friendCode = friends.GetFriendCode(accessToken);
+            presence.Register(Context.ConnectionId, friendCode);
+            return Task.CompletedTask;
+        }
+        catch (UnauthorizedAccessException ex) { throw new HubException(ex.Message); }
+    }
+
+    public Task<IReadOnlyList<FriendPresenceSummary>> GetFriendPresence(string accessToken)
+    {
+        try
+        {
+            var result = friends.GetFriends(accessToken).Select(friend =>
+            {
+                var connections = presence.GetConnections(friend.FriendCode);
+                var sessionCode = connections.Select(connectionId =>
+                        sessions.TryGetSessionCode(connectionId, out var code) ? code : null)
+                    .FirstOrDefault(code => code is not null);
+                var isHosting = connections.Any(sessions.IsHost);
+                return new FriendPresenceSummary(friend.FriendCode, friend.DisplayName,
+                    connections.Count > 0, isHosting, isHosting ? sessionCode : null);
+            }).ToArray();
+            return Task.FromResult<IReadOnlyList<FriendPresenceSummary>>(result);
+        }
+        catch (UnauthorizedAccessException ex) { throw new HubException(ex.Message); }
+    }
+
     public async Task<SessionInvitation> CreateSession(string displayName)
     {
         try
@@ -92,6 +123,8 @@ public sealed class ListeningHub(SessionRegistry sessions, FriendDirectory frien
 
     public async Task LeaveSession()
     {
+        presence.Remove(Context.ConnectionId);
+        presence.Remove(Context.ConnectionId);
         var departure = sessions.RemoveConnection(Context.ConnectionId);
         if (departure is null) return;
         if (departure.IsHost) await Clients.Group(departure.Code).SendAsync("SessionEnded", "The host ended the listening session.");

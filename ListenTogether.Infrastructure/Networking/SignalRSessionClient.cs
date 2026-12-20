@@ -121,6 +121,21 @@ public sealed class SignalRSessionClient : IAsyncDisposable, IPeerKeySignalling
         return await _connection.InvokeAsync<FriendRegistration>("RegisterFriend", displayName, accessToken, cancellationToken).ConfigureAwait(false);
     }
 
+
+    public async Task RegisterFriendPresenceAsync(string accessToken, CancellationToken cancellationToken = default)
+    {
+        ThrowIfDisposed();
+        await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
+        await _connection.InvokeAsync("RegisterFriendPresence", accessToken, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<FriendPresenceSummary>> GetFriendPresenceAsync(string accessToken, CancellationToken cancellationToken = default)
+    {
+        ThrowIfDisposed();
+        await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
+        return await _connection.InvokeAsync<FriendPresenceSummary[]>("GetFriendPresence", accessToken, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<FriendSummary> AddFriendAsync(string accessToken, string friendCode, CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();

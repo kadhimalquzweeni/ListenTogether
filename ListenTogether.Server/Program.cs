@@ -27,6 +27,7 @@ else
 }
 
 builder.Services.AddSingleton<SessionRegistry>();
+builder.Services.AddSingleton<FriendPresenceRegistry>();
 var storagePath = builder.Configuration["Friends:StoragePath"];
 if (string.IsNullOrWhiteSpace(storagePath)) storagePath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "friends.json");
 else if (!Path.IsPathRooted(storagePath)) storagePath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, storagePath));

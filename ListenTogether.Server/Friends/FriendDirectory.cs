@@ -46,6 +46,14 @@ public sealed class FriendDirectory
         }
     }
 
+
+    public string GetFriendCode(string accessToken)
+    {
+        lock (_sync)
+            return Find(accessToken)?.FriendCode
+                ?? throw new UnauthorizedAccessException("Friend identity authentication failed.");
+    }
+
     public FriendSummary AddFriend(string accessToken, string friendCode)
     {
         lock (_sync)
