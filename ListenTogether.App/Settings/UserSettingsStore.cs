@@ -113,21 +113,7 @@ public sealed class UserSettingsStore
         }
     }
 
-    private static string? ProtectToken(string? token)
-    {
-        if (string.IsNullOrWhiteSpace(token)) return null;
-        return Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(token), null, DataProtectionScope.CurrentUser));
-    }
-
-    private static string? UnprotectToken(string? encryptedToken)
-    {
-        if (string.IsNullOrWhiteSpace(encryptedToken)) return null;
-        try { return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(encryptedToken), null, DataProtectionScope.CurrentUser)); }
-        catch (CryptographicException) { return null; }
-        catch (FormatException) { return null; }
-    }
-
-    private static UserSettings CreateDefaults(string? discoveredServerUrl = null)
+    private static string? ProtectToken(string? token)\n    {\n        if (string.IsNullOrWhiteSpace(token)) return null;\n        return Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(token), null, DataProtectionScope.CurrentUser));\n    }\n\n    private static string? UnprotectToken(string? encryptedToken)\n    {\n        if (string.IsNullOrWhiteSpace(encryptedToken)) return null;\n        try { return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(encryptedToken), null, DataProtectionScope.CurrentUser)); }\n        catch (CryptographicException) { return null; }\n        catch (FormatException) { return null; }\n    }\n\n    private static UserSettings CreateDefaults(string? discoveredServerUrl = null)
     {
         var displayName = Environment.UserName;
         if (displayName.Length > 32)

@@ -77,6 +77,24 @@ public partial class MainWindow : Window
         }
     }
 
+
+    private void OnCopyFriendCodeClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel || string.IsNullOrWhiteSpace(viewModel.MyFriendCode))
+        {
+            System.Windows.MessageBox.Show(this, "Refresh your friends list to generate your friend code first.",
+                "Listen Together", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try { System.Windows.Clipboard.SetText(viewModel.MyFriendCode); }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.ExternalException or InvalidOperationException)
+        {
+            System.Windows.MessageBox.Show(this, "Couldn't copy your friend code. Please try again.",
+                "Listen Together", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void OnCopyHostingDetailsClick(object sender, RoutedEventArgs e)
     {
         if (DataContext is not MainViewModel viewModel ||

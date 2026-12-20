@@ -1,13 +1,11 @@
-using System.ComponentModel;
-using System.Collections.ObjectModel;
+using System.ComponentModel;\nusing System.Collections.ObjectModel;
 using System.IO;
 using System.Net.Mail;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using ListenTogether.App.Hosting;
 using ListenTogether.App.Networking;
-using ListenTogether.App.Settings;
-using ListenTogether.Infrastructure.Networking;
+using ListenTogether.App.Settings;\nusing ListenTogether.Infrastructure.Networking;\nusing ListenTogether.Server.Friends;
 
 namespace ListenTogether.App.ViewModels;
 
@@ -26,12 +24,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _canCopyHostingResult;
     private readonly UserSettingsStore _settingsStore;
     private readonly IHostReadinessChecker _hostReadinessChecker;
-    private readonly IHomeServerLauncher _homeServerLauncher;
-    private SignalRSessionClient? _friendsClient;
-    private string? _friendAccessToken;
-    private string _friendCodeInput = string.Empty;
-    private string _myFriendCode = string.Empty;
-    private string _friendsStatus = "Connect to your server to manage friends.";
+    private readonly IHomeServerLauncher _homeServerLauncher;\n    private SignalRSessionClient? _friendsClient;\n    private string? _friendAccessToken;\n    private string _friendCodeInput = string.Empty;\n    private string _myFriendCode = string.Empty;\n    private string _friendsStatus = "Connect to your server to manage friends.";
 
     public MainViewModel(
         UserSettingsStore? settingsStore = null,
@@ -43,30 +36,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _homeServerLauncher = homeServerLauncher ?? new HomeServerLauncher();
         var settings = _settingsStore.Load();
         _serverUrl = settings.ServerUrl;
-        _displayName = settings.DisplayName;
-        _friendAccessToken = settings.FriendAccessToken;
+        _displayName = settings.DisplayName;\n        _friendAccessToken = settings.FriendAccessToken;
 
         CreateSessionCommand = new RelayCommand(CreateSession);
         JoinSessionCommand = new RelayCommand(JoinSession, () => !string.IsNullOrWhiteSpace(SessionCode));
         CheckHostingCommand = new MainAsyncRelayCommand(CheckHostingAsync, () => !IsCheckingHosting);
         StartServerCommand = new MainAsyncRelayCommand(StartServerAsync, () => !IsStartingServer && !IsStoppingServer);
-        StopServerCommand = new MainAsyncRelayCommand(StopServerAsync, () => !IsStartingServer && !IsStoppingServer);
-        AddFriendCommand = new MainAsyncRelayCommand(AddFriendAsync);
-        RefreshFriendsCommand = new MainAsyncRelayCommand(RefreshFriendsAsync);
-        RemoveFriendCommand = new MainAsyncRelayCommand(RemoveSelectedFriendAsync);
+        StopServerCommand = new MainAsyncRelayCommand(StopServerAsync, () => !IsStartingServer && !IsStoppingServer);\n        AddFriendCommand = new MainAsyncRelayCommand(AddFriendAsync);\n        RefreshFriendsCommand = new MainAsyncRelayCommand(RefreshFriendsAsync);\n        RemoveFriendCommand = new MainAsyncRelayCommand(RemoveSelectedFriendAsync);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event EventHandler? CreateSessionRequested;
-    public event EventHandler? JoinSessionRequested;
-    public ObservableCollection<FriendItemViewModel> Friends { get; } = [];
-    public ICommand AddFriendCommand { get; }
-    public ICommand RefreshFriendsCommand { get; }
-    public ICommand RemoveFriendCommand { get; }
-
-    public string FriendCodeInput { get => _friendCodeInput; set => SetProperty(ref _friendCodeInput, value?.Trim().ToUpperInvariant() ?? string.Empty); }
-    public string MyFriendCode { get => _myFriendCode; private set => SetProperty(ref _myFriendCode, value); }
-    public string FriendsStatus { get => _friendsStatus; private set => SetProperty(ref _friendsStatus, value); }
+    public event EventHandler? JoinSessionRequested;\n    public ObservableCollection<FriendItemViewModel> Friends { get; } = [];\n    public ICommand AddFriendCommand { get; }\n    public ICommand RefreshFriendsCommand { get; }\n    public ICommand RemoveFriendCommand { get; }\n\n    public string FriendCodeInput { get => _friendCodeInput; set => SetProperty(ref _friendCodeInput, value?.Trim().ToUpperInvariant() ?? string.Empty); }\n    public string MyFriendCode { get => _myFriendCode; private set => SetProperty(ref _myFriendCode, value); }\n    public string FriendsStatus { get => _friendsStatus; private set => SetProperty(ref _friendsStatus, value); }
 
     public string SessionCode
     {

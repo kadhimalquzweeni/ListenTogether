@@ -21,14 +21,7 @@ public sealed class ListeningHub(SessionRegistry sessions, FriendDirectory frien
         { throw new HubException(ex.Message); }
     }
 
-    public Task RemoveFriend(string accessToken, string friendCode)
-    {
-        try { friends.RemoveFriend(accessToken, friendCode); return Task.CompletedTask; }
-        catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException or KeyNotFoundException)
-        { throw new HubException(ex.Message); }
-    }
-
-    public Task<IReadOnlyList<FriendSummary>> GetFriends(string accessToken)
+    public Task RemoveFriend(string accessToken, string friendCode)\n    {\n        try { friends.RemoveFriend(accessToken, friendCode); return Task.CompletedTask; }\n        catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException or KeyNotFoundException)\n        { throw new HubException(ex.Message); }\n    }\n\n    public Task<IReadOnlyList<FriendSummary>> GetFriends(string accessToken)
     {
         try { return Task.FromResult(friends.GetFriends(accessToken)); }
         catch (UnauthorizedAccessException ex) { throw new HubException(ex.Message); }
