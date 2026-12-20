@@ -1,112 +1,244 @@
 <UserControl x:Class="ListenTogether.App.FriendsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
              Background="{StaticResource WindowBackgroundBrush}"
              Foreground="{StaticResource TextPrimaryBrush}">
-    <Grid Margin="34">
+    <UserControl.Resources>
+        <Style x:Key="FriendListItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,0,9" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder" Background="#252A35" BorderBrush="#343B4A"
+                                BorderThickness="1" CornerRadius="11" Padding="15">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#2B3140" />
+                                <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#48516A" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#2D3345" />
+                                <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#6578E8" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#929BAF" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="42,34">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <DockPanel Grid.Row="0" Margin="0,0,0,28">
-            <Button Content="Back" Click="OnBackClick" Style="{StaticResource SecondaryButton}"
-                    DockPanel.Dock="Right" VerticalAlignment="Center" />
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Friends" FontSize="22" FontWeight="SemiBold" />
-                <TextBlock Text="Add friends and quickly join their active sessions"
-                           FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
-            </StackPanel>
-        </DockPanel>
-        <Grid Grid.Row="1" MaxWidth="900" HorizontalAlignment="Center" VerticalAlignment="Top">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="14" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-            <Border Grid.Row="0" Background="{StaticResource PanelBackgroundBrush}" BorderBrush="#303541"
-                    BorderThickness="1" CornerRadius="14" Padding="22">
-                <StackPanel>
-                    <TextBlock Text="YOUR FRIEND CODE" FontSize="10" FontWeight="SemiBold"
-                               Foreground="#858DA0" Margin="0,0,0,7" />
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="8" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" Style="{StaticResource DarkTextBox}" IsReadOnly="True"
-                                 Text="{Binding MyFriendCode, Mode=OneWay}"
-                                 ToolTip="Share this code with friends using the same server." />
-                        <Button Grid.Column="2" Content="Copy code" Click="OnCopyFriendCodeClick"
-                                Style="{StaticResource SecondaryButton}" />
-                        <Button Grid.Column="4" Content="Refresh" Command="{Binding RefreshFriendsCommand}"
-                                Style="{StaticResource SecondaryButton}" />
-                    </Grid>
-                    <TextBlock Text="Both people must use the same Listen Together server."
-                               FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,7,0,0" />
+
+        <Grid Grid.Row="0" Margin="0,0,0,30">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="48" Height="48" CornerRadius="14" Background="#30364B" Margin="0,0,15,0">
+                    <svgc:SvgViewbox Width="25" Height="25"
+                        Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/users.svg" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Friends" FontSize="25" FontWeight="SemiBold" />
+                    <TextBlock Text="Connect with friends and jump into their listening sessions"
+                               FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" />
                 </StackPanel>
-            </Border>
-            <Border Grid.Row="2" Background="{StaticResource PanelBackgroundBrush}" BorderBrush="#303541"
-                    BorderThickness="1" CornerRadius="14" Padding="22">
+            </StackPanel>
+            <Button Grid.Column="1" Content="Back" Click="OnBackClick"
+                    Style="{StaticResource SecondaryButton}" MinWidth="86"
+                    VerticalAlignment="Center" />
+        </Grid>
+
+        <Grid Grid.Row="1" MaxWidth="1280" HorizontalAlignment="Stretch"
+              VerticalAlignment="Top" HorizontalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.82*" />
+                <ColumnDefinition Width="22" />
+                <ColumnDefinition Width="1.55*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <Border Background="{StaticResource PanelBackgroundBrush}" BorderBrush="#343B4A"
+                        BorderThickness="1" CornerRadius="16" Padding="24">
+                    <StackPanel>
+                        <TextBlock Text="YOUR FRIEND CODE" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="Share your code" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock Text="Friends can use this code to find and add you on the same Listen Together server."
+                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" LineHeight="18" Margin="0,7,0,18" />
+                        <Border Background="#171A21" BorderBrush="#3B4354" BorderThickness="1"
+                                CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                            <TextBlock Text="{Binding MyFriendCode, Mode=OneWay}"
+                                       FontSize="22" FontWeight="Bold" CharacterSpacing="90"
+                                       HorizontalAlignment="Center" TextAlignment="Center" />
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="9" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Click="OnCopyFriendCodeClick"
+                                    Style="{StaticResource PrimaryButton}" Padding="12,10">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <svgc:SvgViewbox Width="15" Height="15" Margin="0,0,7,0"
+                                        Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/copy.svg" />
+                                    <TextBlock Text="Copy code" />
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="2" Command="{Binding RefreshFriendsCommand}"
+                                    Style="{StaticResource SecondaryButton}" Padding="12,10">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <svgc:SvgViewbox Width="15" Height="15" Margin="0,0,7,0"
+                                        Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/refresh-cw.svg" />
+                                    <TextBlock Text="Refresh" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#202B3A" BorderBrush="#35445D" BorderThickness="1"
+                        CornerRadius="14" Padding="18" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="QUICK CONNECT" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="#AAB9E8" />
+                        <TextBlock Text="When a friend is hosting, select Connect to join their active session without entering an invite code."
+                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" LineHeight="18" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Border Grid.Column="2" Background="{StaticResource PanelBackgroundBrush}"
+                    BorderBrush="#343B4A" BorderThickness="1" CornerRadius="16" Padding="24">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="18" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Text="ADD A FRIEND" FontSize="10" FontWeight="SemiBold"
-                               Foreground="#858DA0" Margin="0,0,0,9" />
-                    <Grid Grid.Row="1" Margin="0,0,0,16">
+
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="ADD A FRIEND" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="Have a friend's code?" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock Text="Enter their 10-character friend code to add them to your list."
+                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,16" />
+                    </StackPanel>
+
+                    <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="12" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" Style="{StaticResource DarkTextBox}" MaxLength="10"
+                        <TextBox Grid.Column="0" Style="{StaticResource DarkTextBox}" Height="44"
+                                 VerticalContentAlignment="Center" MaxLength="10"
                                  Text="{Binding FriendCodeInput, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="Enter a friend's 10-character code" />
-                        <Button Grid.Column="2" Content="Add friend" Command="{Binding AddFriendCommand}"
-                                Style="{StaticResource PrimaryButton}" />
+                        <Button Grid.Column="2" Content="Add friend"
+                                Command="{Binding AddFriendCommand}" Style="{StaticResource PrimaryButton}"
+                                MinWidth="122" Height="44" />
                     </Grid>
-                    <ListBox Grid.Row="2" ItemsSource="{Binding Friends}" SelectedItem="{Binding SelectedFriend}"
-                             Background="#20232B" BorderBrush="#303541" Foreground="{StaticResource TextPrimaryBrush}"
-                             Padding="6">
+
+                    <Grid Grid.Row="3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="YOUR FRIENDS" Style="{StaticResource SectionLabel}" Margin="0" />
+                        <TextBlock Grid.Column="1" Text="{Binding Friends.Count, StringFormat={}{0} friends}"
+                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </Grid>
+
+                    <ListBox Grid.Row="4" ItemsSource="{Binding Friends}"
+                             SelectedItem="{Binding SelectedFriend}"
+                             Background="Transparent" BorderThickness="0" Padding="0"
+                             ItemContainerStyle="{StaticResource FriendListItem}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="8,7">
+                                <Grid>
                                     <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="48" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="14" />
-                                        <TextBlock Text="{Binding FriendCode}" FontSize="10"
-                                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                                    <Border Width="42" Height="42" CornerRadius="13" Background="#343B54"
+                                            VerticalAlignment="Center">
+                                        <svgc:SvgViewbox Width="21" Height="21"
+                                            Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/users.svg" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,10,0">
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding FriendCode}" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Status}" Foreground="{StaticResource TextSecondaryBrush}"
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="7" Height="7" CornerRadius="4" Background="#788295"
+                                                VerticalAlignment="Center" Margin="0,0,7,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#788295" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Online">
+                                                            <Setter Property="Background" Value="#48C78E" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Listening">
+                                                            <Setter Property="Background" Value="#48C78E" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Hosting">
+                                                            <Setter Property="Background" Value="#7C8CFF" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                        </Border>
+                                        <TextBlock Text="{Binding Status}" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
                                                    VerticalAlignment="Center" Margin="0,0,16,0" />
                                         <Button Content="Connect"
                                                 Command="{Binding DataContext.ConnectToFriendCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}" IsEnabled="{Binding CanConnect}"
-                                                Style="{StaticResource PrimaryButton}" Padding="12,5" MinWidth="82" />
+                                                Style="{StaticResource PrimaryButton}" Padding="15,8" MinWidth="92" />
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <Grid Grid.Row="3" Margin="0,12,0,0">
+
+                    <Grid Grid.Row="5" Margin="0,12,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{Binding FriendsStatus}" Foreground="{StaticResource TextSecondaryBrush}"
                                    FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" />
-                        <Button Grid.Column="1" Content="Remove selected" Command="{Binding RemoveFriendCommand}"
-                                Style="{StaticResource SecondaryButton}" Margin="12,0,0,0" Padding="10,5" />
+                        <Button Grid.Column="1" Content="Remove selected"
+                                Command="{Binding RemoveFriendCommand}"
+                                Style="{StaticResource SecondaryButton}" Margin="12,0,0,0"
+                                Padding="12,8" />
                     </Grid>
                 </Grid>
             </Border>
