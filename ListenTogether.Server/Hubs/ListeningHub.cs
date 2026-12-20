@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace ListenTogether.Server.Hubs;
 
-public sealed class ListeningHub(SessionRegistry sessions, FriendDirectory friends) : Hub
+public sealed class ListeningHub(SessionRegistry sessions, FriendDirectory friends, FriendPresenceRegistry presence) : Hub
 {
     public Task<FriendRegistration> RegisterFriend(string displayName, string? accessToken = null)
     {
