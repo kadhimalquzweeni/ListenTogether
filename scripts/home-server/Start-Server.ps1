@@ -58,30 +58,26 @@ function Get-PublicIPv4 {
     return $detected[0]
 }
 
-if (-not (Test-Path $ServerExe -PathType Leaf)) {
-    $serverProject = Join-Path $repoRoot "ListenTogether.Server\ListenTogether.Server.csproj"
-    if (-not (Test-Path $serverProject -PathType Leaf)) {
-        throw "The server executable is missing and the server project could not be found: $serverProject"
-    }
-
+$serverProject = Join-Path $repoRoot "ListenTogether.Server\ListenTogether.Server.csproj"
+if (Test-Path $serverProject -PathType Leaf) {
+    # When launched from a source checkout (including Visual Studio), never trust an
+    # existing published executable: it may predate the currently checked-out source.
+    # Re-publish on every start so the running server always matches the app's code.
     $dotnet = Get-Command "dotnet" -ErrorAction SilentlyContinue
     if (-not $dotnet) {
-        throw "The ListenTogether server has not been published yet and the .NET 10 SDK was not found. Install the .NET 10 SDK, restart ListenTogether, and click Start Server again."
+        throw "The ListenTogether server source was found, but the .NET 10 SDK was not found. Install the .NET 10 SDK and try again."
     }
 
-    Write-Host "The ListenTogether server has not been published yet. Publishing it now..." -ForegroundColor Cyan
+    Write-Host "Publishing the current ListenTogether server source..." -ForegroundColor Cyan
     Write-Host "Project: $serverProject"
     Write-Host "Output:  $(Split-Path -Parent $ServerExe)"
     & $dotnet.Source publish $serverProject --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output (Split-Path -Parent $ServerExe)
     if ($LASTEXITCODE -ne 0) {
-        throw "Automatic server publishing failed (dotnet publish exit code $LASTEXITCODE). Fix the build errors above and click Start Server to retry."
+        throw "Server publishing failed (dotnet publish exit code $LASTEXITCODE). Fix the build errors above and click Start Server to retry."
     }
-
-    if (-not (Test-Path $ServerExe -PathType Leaf)) {
-        throw "dotnet publish completed, but the server executable was not created at the expected path: $ServerExe"
-    }
-
-    Write-Host "Server published successfully. Continuing with server startup..." -ForegroundColor Green
+}
+elseif (-not (Test-Path $ServerExe -PathType Leaf)) {
+    throw "The server executable is missing and the server project could not be found: $serverProject"
 }
 function Resolve-CaddyExecutable {
     param([string]$RequestedPath)
