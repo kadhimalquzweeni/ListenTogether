@@ -112,6 +112,9 @@
                 </Border>
             </Grid>
 
+            <Border Background="{StaticResource PanelBackgroundBrush}" BorderBrush="#303541"
+                    BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,18,0,0">
+                <StackPanel>
                     <TextBlock Text="HOST YOUR SERVER" FontSize="10" FontWeight="SemiBold"
                                Foreground="#858DA0" Margin="0,0,0,8" />
                     <TextBlock Text="Start or stop the signalling server, STUN and secure HTTPS endpoint on this PC. Friends can use the server address above to host their own audio sessions through this server. Keep this PC running while they host."
