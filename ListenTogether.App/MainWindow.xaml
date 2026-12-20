@@ -219,14 +219,22 @@
                               Foreground="{StaticResource TextSecondaryBrush}"
                               FontSize="11" Margin="2,10,0,0"
                               ToolTip="Starts PowerShell without showing its console. If startup fails, turn this off to see the error output." />
-                    <CheckBox Content="Minimise to notification area"
-                              IsChecked="{Binding MinimizeToTray, UpdateSourceTrigger=PropertyChanged}"
-                              Foreground="{StaticResource TextSecondaryBrush}"
-                              FontSize="11" Margin="2,8,0,0"
-                              ToolTip="Hide Listen Together in the Windows notification area when you minimise it." />
                     <TextBlock Text="Requires the published server, Caddy 2.10+, and the router setup to be completed once."
                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"
                                TextWrapping="Wrap" Margin="2,8,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource PanelBackgroundBrush}" BorderBrush="#303541"
+                    BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="APPLICATION PREFERENCES" FontSize="10" FontWeight="SemiBold"
+                               Foreground="#858DA0" Margin="0,0,0,8" />
+                    <CheckBox Content="Minimise to notification area"
+                              IsChecked="{Binding MinimizeToTray, UpdateSourceTrigger=PropertyChanged}"
+                              Foreground="{StaticResource TextSecondaryBrush}"
+                              FontSize="11"
+                              ToolTip="Hide Listen Together in the Windows notification area when you minimise it." />
                 </StackPanel>
             </Border>
 
