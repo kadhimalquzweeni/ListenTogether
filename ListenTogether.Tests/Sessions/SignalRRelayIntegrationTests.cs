@@ -73,8 +73,8 @@ public sealed class SignalRSignallingIntegrationTests
 
         await using var host = new SignalRSessionClient(serverUri);
         await using var listener = new SignalRSessionClient(serverUri);
-        var hostIdentity = await host.RegisterFriendAsync("Host");
-        var listenerIdentity = await listener.RegisterFriendAsync("Listener");
+        var hostIdentity = await host.RegisterFriendAsync("Host", null);
+        var listenerIdentity = await listener.RegisterFriendAsync("Listener", null);
         await host.RegisterFriendPresenceAsync(hostIdentity.AccessToken);
         await listener.RegisterFriendPresenceAsync(listenerIdentity.AccessToken);
         await listener.AddFriendAsync(listenerIdentity.AccessToken, hostIdentity.FriendCode);
