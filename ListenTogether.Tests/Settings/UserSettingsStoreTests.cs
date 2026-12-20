@@ -17,6 +17,7 @@ public sealed class UserSettingsStoreTests : IDisposable
 
         Assert.Equal("http://localhost:5000", settings.ServerUrl);
         Assert.False(string.IsNullOrWhiteSpace(settings.DisplayName));
+        Assert.False(settings.MinimizeToTray);
     }
 
     [Fact]
@@ -66,6 +67,17 @@ public sealed class UserSettingsStoreTests : IDisposable
         store.Save(expected);
 
         Assert.Equal(expected, store.Load());
+    }
+
+    [Fact]
+    public void SaveAndLoad_PersistsMinimizeToTrayPreference()
+    {
+        var store = new UserSettingsStore(SettingsPath);
+        var expected = new UserSettings("https://listen.example.com", "Listener", MinimizeToTray: true);
+
+        store.Save(expected);
+
+        Assert.True(store.Load().MinimizeToTray);
     }
 
     [Fact]
