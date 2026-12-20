@@ -20,12 +20,12 @@ public partial class FriendsView : UserControl
     {
         if (DataContext is not MainViewModel viewModel || string.IsNullOrWhiteSpace(viewModel.MyFriendCode))
         {
-            MessageBox.Show("Refresh your friends list to generate your friend code first.",
+            System.Windows.MessageBox.Show("Refresh your friends list to generate your friend code first.",
                 "Listen Together", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        try { Clipboard.SetText(viewModel.MyFriendCode); }
+        try { System.Windows.Clipboard.SetText(viewModel.MyFriendCode); }
         catch (Exception exception) when (exception is System.Runtime.InteropServices.ExternalException or InvalidOperationException)
         {
             MessageBox.Show("Couldn't copy your friend code. Please try again.",
