@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using ListenTogether.App.ViewModels;
 using Forms = System.Windows.Forms;
@@ -7,11 +9,16 @@ namespace ListenTogether.App;
 
 public partial class MainWindow : Window
 {
+    private const int WmGetMinMaxInfo = 0x0024;
+    private const uint MonitorDefaultToNearest = 0x00000002;
+
     private Forms.NotifyIcon? _trayIcon;
     private Forms.ContextMenuStrip? _trayContextMenu;
+
     public MainWindow()
     {
         InitializeComponent();
+        SourceInitialized += OnSourceInitialized;
         LoadFullResolutionAppIcon();
         InitializeTrayIcon();
 
@@ -26,6 +33,87 @@ public partial class MainWindow : Window
         UpdateMaximizeButton();
     }
 
+    private void OnSourceInitialized(object? sender, EventArgs e)
+    {
+        if (PresentationSource.FromVisual(this) is HwndSource source)
+            source.AddHook(EnsureMaximizedWindowUsesWorkArea);
+    }
+
+    // WindowChrome's resize frame can otherwise let a maximised borderless
+    // window extend into the taskbar area. Use the monitor's work rectangle
+    // for maximised bounds, including when the app is moved between monitors.
+    private static IntPtr EnsureMaximizedWindowUsesWorkArea(
+        IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (message != WmGetMinMaxInfo)
+            return IntPtr.Zero;
+
+        var monitor = MonitorFromWindow(hwnd, MonitorDefaultToNearest);
+        if (monitor == IntPtr.Zero)
+            return IntPtr.Zero;
+
+        var monitorInfo = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (!GetMonitorInfo(monitor, ref monitorInfo))
+            return IntPtr.Zero;
+
+        var minMaxInfo = Marshal.PtrToStructure<MinMaxInfo>(lParam);
+        minMaxInfo.MaxPosition = new NativePoint(
+            monitorInfo.Work.Left - monitorInfo.Monitor.Left,
+            monitorInfo.Work.Top - monitorInfo.Monitor.Top);
+
+        var workWidth = monitorInfo.Work.Right - monitorInfo.Work.Left;
+        var workHeight = monitorInfo.Work.Bottom - monitorInfo.Work.Top;
+        minMaxInfo.MaxSize = new NativePoint(workWidth, workHeight);
+        minMaxInfo.MaxTrackSize = new NativePoint(workWidth, workHeight);
+
+        Marshal.StructureToPtr(minMaxInfo, lParam, true);
+        handled = true;
+        return IntPtr.Zero;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint
+    {
+        public int X;
+        public int Y;
+
+        public NativePoint(int x, int y) => (X, Y) = (x, y);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct MonitorInfo
+    {
+        public int Size;
+        public NativeRect Monitor;
+        public NativeRect Work;
+        public uint Flags;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MinMaxInfo
+    {
+        public NativePoint Reserved;
+        public NativePoint MaxSize;
+        public NativePoint MaxPosition;
+        public NativePoint MinTrackSize;
+        public NativePoint MaxTrackSize;
+    }
 
     private void OnMinimizeClick(object sender, RoutedEventArgs e)
     {
@@ -168,7 +256,6 @@ public partial class MainWindow : Window
         }
     }
 
-
     private void OnCopyHostingDetailsClick(object sender, RoutedEventArgs e)
     {
         if (DataContext is not MainViewModel viewModel ||
@@ -290,6 +377,7 @@ public partial class MainWindow : Window
         SessionView.Content = _activeListeningView;
         SessionView.Visibility = Visibility.Visible;
     }
+
     private async void OnListeningBackRequested(object? sender, EventArgs e)
     {
         if (_activeListeningView is null)
