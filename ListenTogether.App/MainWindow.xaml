@@ -61,11 +61,13 @@
                     </Button>
                     <Button x:Name="MaximizeButton" shell:WindowChrome.IsHitTestVisibleInChrome="True"
                             Click="OnMaximizeRestoreClick" ToolTip="Maximise">
-                        <svgc:SvgViewbox x:Name="MaximizeIcon" Width="16" Height="16"
-                            Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/square.svg" />
-                        <svgc:SvgViewbox x:Name="RestoreIcon" Width="16" Height="16"
-                            Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/restore.svg"
-                            Visibility="Collapsed" />
+                        <Grid Width="16" Height="16">
+                            <svgc:SvgViewbox x:Name="MaximizeIcon" Width="16" Height="16"
+                                Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/square.svg" />
+                            <svgc:SvgViewbox x:Name="RestoreIcon" Width="16" Height="16"
+                                Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/restore.svg"
+                                Visibility="Collapsed" />
+                        </Grid>
                     </Button>
                     <Button shell:WindowChrome.IsHitTestVisibleInChrome="True"
                             Click="OnCloseClick" ToolTip="Close">
