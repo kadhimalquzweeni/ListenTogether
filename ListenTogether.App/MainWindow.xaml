@@ -37,20 +37,30 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <UniformGrid Grid.Column="2" Rows="1" Columns="3"
+                             Width="138" Height="37">
+                    <UniformGrid.Resources>
+                        <Style TargetType="Button">
+                            <Setter Property="Width" Value="46" />
+                            <Setter Property="Height" Value="37" />
+                            <Setter Property="MinWidth" Value="46" />
+                            <Setter Property="MinHeight" Value="37" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0" />
+                            <Setter Property="HorizontalContentAlignment" Value="Center" />
+                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                            <Setter Property="BorderThickness" Value="0" />
+                        </Style>
+                    </UniformGrid.Resources>
                     <Button shell:WindowChrome.IsHitTestVisibleInChrome="True"
-                            Content="—" Width="46" Height="37" Click="OnMinimizeClick"
-                            Background="Transparent" Foreground="{StaticResource TextSecondaryBrush}"
-                            BorderThickness="0" FontSize="15" />
+                            Content="—" Click="OnMinimizeClick" FontSize="15" />
                     <Button x:Name="MaximizeButton" shell:WindowChrome.IsHitTestVisibleInChrome="True"
-                            Content="□" Width="46" Height="37" Click="OnMaximizeRestoreClick"
-                            Background="Transparent" Foreground="{StaticResource TextSecondaryBrush}"
-                            BorderThickness="0" FontSize="13" />
+                            Content="□" Click="OnMaximizeRestoreClick" FontSize="13" />
                     <Button shell:WindowChrome.IsHitTestVisibleInChrome="True"
-                            Content="×" Width="46" Height="37" Click="OnCloseClick"
-                            Background="Transparent" Foreground="{StaticResource TextSecondaryBrush}"
-                            BorderThickness="0" FontSize="19" />
-                </StackPanel>
+                            Content="×" Click="OnCloseClick" FontSize="19" />
+                </UniformGrid>
             </Grid>
         </Border>
 
