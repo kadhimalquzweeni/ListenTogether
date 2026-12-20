@@ -28,6 +28,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly IHostReadinessChecker _hostReadinessChecker;
     private readonly IHomeServerLauncher _homeServerLauncher;
     private SignalRSessionClient? _friendsClient;
+    private Uri? _friendsClientServerUri;
+    private readonly FriendsServerEndpointResolver _friendsEndpointResolver = new();
     private string? _friendAccessToken;
     private string _friendCodeInput = string.Empty;
     private string _myFriendCode = string.Empty;
@@ -390,12 +392,24 @@ public sealed class MainViewModel : INotifyPropertyChanged
         catch (Exception ex) { FriendsStatus = "Couldn't remove friend: " + ex.Message; }
     }
 
-    private Task<SignalRSessionClient> GetFriendsClientAsync()
+    private async Task<SignalRSessionClient> GetFriendsClientAsync()
     {
-        var uri = ValidateConnectionSettings() ?? throw new InvalidOperationException("Check your server address and display name.");
+        var configuredUri = ValidateConnectionSettings()
+            ?? throw new InvalidOperationException("Check your server address and display name.");
+        var uri = await _friendsEndpointResolver.ResolveAsync(configuredUri);
+        if (_friendsClient is not null && !Uri.Equals(_friendsClientServerUri, uri))
+        {
+            await _friendsClient.DisposeAsync();
+            _friendsClient = null;
+        }
+
         if (_friendsClient is null)
+        {
             _friendsClient = new SignalRSessionClientFactory().Create(uri);
-        return Task.FromResult(_friendsClient);
+            _friendsClientServerUri = uri;
+        }
+
+        return _friendsClient;
     }
 
     public async ValueTask DisposeAsync()
