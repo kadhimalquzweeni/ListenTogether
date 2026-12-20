@@ -55,11 +55,23 @@
                         </Style>
                     </UniformGrid.Resources>
                     <Button shell:WindowChrome.IsHitTestVisibleInChrome="True"
-                            Content="—" Click="OnMinimizeClick" FontSize="15" />
+                            Click="OnMinimizeClick" ToolTip="Minimise">
+                        <svgc:SvgViewbox Width="16" Height="16"
+                            Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/minus.svg" />
+                    </Button>
                     <Button x:Name="MaximizeButton" shell:WindowChrome.IsHitTestVisibleInChrome="True"
-                            Content="□" Click="OnMaximizeRestoreClick" FontSize="13" />
+                            Click="OnMaximizeRestoreClick" ToolTip="Maximise">
+                        <svgc:SvgViewbox x:Name="MaximizeIcon" Width="16" Height="16"
+                            Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/square.svg" />
+                        <svgc:SvgViewbox x:Name="RestoreIcon" Width="16" Height="16"
+                            Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/restore.svg"
+                            Visibility="Collapsed" />
+                    </Button>
                     <Button shell:WindowChrome.IsHitTestVisibleInChrome="True"
-                            Content="×" Click="OnCloseClick" FontSize="19" />
+                            Click="OnCloseClick" ToolTip="Close">
+                        <svgc:SvgViewbox Width="16" Height="16"
+                            Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/x.svg" />
+                    </Button>
                 </UniformGrid>
             </Grid>
         </Border>
