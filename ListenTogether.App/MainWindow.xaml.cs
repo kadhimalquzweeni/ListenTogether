@@ -132,6 +132,9 @@ public partial class MainWindow : Window
 
     private async void OnMainWindowClosed(object? sender, EventArgs e)
     {
+        if (DataContext is MainViewModel mainViewModel)
+            await mainViewModel.DisposeAsync();
+
         if (_activeAudioSourceView is not null)
         {
             var hostView = _activeAudioSourceView;

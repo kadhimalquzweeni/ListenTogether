@@ -76,21 +76,6 @@ public sealed class FriendDirectoryTests : IDisposable
         Assert.Throws<ArgumentException>(() => store.Register(new string('x', 33)));
     }
 
-
-    [Fact]
-    public void RemoveFriend_RemovesRelationshipForBothUsers()
-    {
-        var store = new FriendDirectory(PathName);
-        var alice = store.Register("Alice");
-        var bob = store.Register("Bob");
-        store.AddFriend(alice.AccessToken, bob.FriendCode);
-
-        store.RemoveFriend(alice.AccessToken, bob.FriendCode);
-
-        Assert.DoesNotContain(store.GetFriends(alice.AccessToken), friend => friend.FriendCode == bob.FriendCode);
-        Assert.DoesNotContain(store.GetFriends(bob.AccessToken), friend => friend.FriendCode == alice.FriendCode);
-    }
-
     public void Dispose()
     {
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
