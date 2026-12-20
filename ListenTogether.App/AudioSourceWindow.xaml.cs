@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using UserControl = System.Windows.Controls.UserControl;
 using ListenTogether.App.ViewModels;
 using ListenTogether.Infrastructure.Audio;
 
