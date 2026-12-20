@@ -79,23 +79,6 @@ public partial class MainWindow : Window
     }
 
 
-    private void OnCopyFriendCodeClick(object sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainViewModel viewModel || string.IsNullOrWhiteSpace(viewModel.MyFriendCode))
-        {
-            System.Windows.MessageBox.Show(this, "Refresh your friends list to generate your friend code first.",
-                "Listen Together", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-
-        try { System.Windows.Clipboard.SetText(viewModel.MyFriendCode); }
-        catch (Exception exception) when (exception is System.Runtime.InteropServices.ExternalException or InvalidOperationException)
-        {
-            System.Windows.MessageBox.Show(this, "Couldn't copy your friend code. Please try again.",
-                "Listen Together", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-    }
-
     private void OnCopyHostingDetailsClick(object sender, RoutedEventArgs e)
     {
         if (DataContext is not MainViewModel viewModel ||
@@ -111,6 +94,29 @@ public partial class MainWindow : Window
             System.Windows.MessageBox.Show(this, "Couldn't copy the hosting check details. Please try again.",
                 "ListenTogether", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+    }
+
+    private FriendsView? _activeFriendsView;
+
+    private void OnOpenFriendsClick(object sender, RoutedEventArgs e)
+    {
+        if (_activeFriendsView is not null) return;
+        _activeFriendsView = new FriendsView { DataContext = DataContext };
+        _activeFriendsView.BackRequested += OnFriendsBackRequested;
+        HomeView.Visibility = Visibility.Collapsed;
+        FriendsView.Content = _activeFriendsView;
+        FriendsView.Visibility = Visibility.Visible;
+        if (DataContext is MainViewModel viewModel) _ = viewModel.RefreshFriendsAsync();
+    }
+
+    private void OnFriendsBackRequested(object? sender, EventArgs e)
+    {
+        if (_activeFriendsView is null) return;
+        _activeFriendsView.BackRequested -= OnFriendsBackRequested;
+        _activeFriendsView = null;
+        FriendsView.Content = null;
+        FriendsView.Visibility = Visibility.Collapsed;
+        HomeView.Visibility = Visibility.Visible;
     }
 
     private AudioSourceWindow? _activeAudioSourceView;
@@ -135,6 +141,13 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainViewModel mainViewModel)
             await mainViewModel.DisposeAsync();
+
+        if (_activeFriendsView is not null)
+        {
+            _activeFriendsView.BackRequested -= OnFriendsBackRequested;
+            _activeFriendsView = null;
+            FriendsView.Content = null;
+        }
 
         if (_activeAudioSourceView is not null)
         {
