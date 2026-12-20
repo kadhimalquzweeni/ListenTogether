@@ -67,8 +67,8 @@
                     VerticalAlignment="Center" />
         </Grid>
 
-        <Grid Grid.Row="1" MaxWidth="1280" HorizontalAlignment="Stretch"
-              VerticalAlignment="Top" HorizontalAlignment="Center">
+        <Grid Grid.Row="1" MaxWidth="1280" HorizontalAlignment="Center"
+              VerticalAlignment="Top">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="0.82*" />
                 <ColumnDefinition Width="22" />
@@ -196,7 +196,7 @@
                                                    Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Width="7" Height="7" CornerRadius="4" Background="#788295"
+                                        <Border Width="7" Height="7" CornerRadius="4"
                                                 VerticalAlignment="Center" Margin="0,0,7,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
