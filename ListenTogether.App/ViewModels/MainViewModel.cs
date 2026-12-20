@@ -1,11 +1,11 @@
-using System.ComponentModel;
+using System.ComponentModel;\nusing System.Collections.ObjectModel;
 using System.IO;
 using System.Net.Mail;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using ListenTogether.App.Hosting;
 using ListenTogether.App.Networking;
-using ListenTogether.App.Settings;
+using ListenTogether.App.Settings;\nusing ListenTogether.Infrastructure.Networking;\nusing ListenTogether.Server.Friends;
 
 namespace ListenTogether.App.ViewModels;
 
@@ -24,7 +24,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _canCopyHostingResult;
     private readonly UserSettingsStore _settingsStore;
     private readonly IHostReadinessChecker _hostReadinessChecker;
-    private readonly IHomeServerLauncher _homeServerLauncher;
+    private readonly IHomeServerLauncher _homeServerLauncher;\n    private SignalRSessionClient? _friendsClient;\n    private string? _friendAccessToken;\n    private string _friendCodeInput = string.Empty;\n    private string _myFriendCode = string.Empty;\n    private string _friendsStatus = "Connect to your server to manage friends.";
 
     public MainViewModel(
         UserSettingsStore? settingsStore = null,
@@ -36,18 +36,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _homeServerLauncher = homeServerLauncher ?? new HomeServerLauncher();
         var settings = _settingsStore.Load();
         _serverUrl = settings.ServerUrl;
-        _displayName = settings.DisplayName;
+        _displayName = settings.DisplayName;\n        _friendAccessToken = settings.FriendAccessToken;
 
         CreateSessionCommand = new RelayCommand(CreateSession);
         JoinSessionCommand = new RelayCommand(JoinSession, () => !string.IsNullOrWhiteSpace(SessionCode));
         CheckHostingCommand = new MainAsyncRelayCommand(CheckHostingAsync, () => !IsCheckingHosting);
         StartServerCommand = new MainAsyncRelayCommand(StartServerAsync, () => !IsStartingServer && !IsStoppingServer);
-        StopServerCommand = new MainAsyncRelayCommand(StopServerAsync, () => !IsStartingServer && !IsStoppingServer);
+        StopServerCommand = new MainAsyncRelayCommand(StopServerAsync, () => !IsStartingServer && !IsStoppingServer);\n        AddFriendCommand = new MainAsyncRelayCommand(AddFriendAsync);\n        RefreshFriendsCommand = new MainAsyncRelayCommand(RefreshFriendsAsync);\n        RemoveFriendCommand = new MainAsyncRelayCommand(RemoveSelectedFriendAsync);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event EventHandler? CreateSessionRequested;
-    public event EventHandler? JoinSessionRequested;
+    public event EventHandler? JoinSessionRequested;\n    public ObservableCollection<FriendItemViewModel> Friends { get; } = [];\n    public ICommand AddFriendCommand { get; }\n    public ICommand RefreshFriendsCommand { get; }\n    public ICommand RemoveFriendCommand { get; }\n\n    public string FriendCodeInput { get => _friendCodeInput; set => SetProperty(ref _friendCodeInput, value?.Trim().ToUpperInvariant() ?? string.Empty); }\n    public string MyFriendCode { get => _myFriendCode; private set => SetProperty(ref _myFriendCode, value); }\n    public string FriendsStatus { get => _friendsStatus; private set => SetProperty(ref _friendsStatus, value); }
 
     public string SessionCode
     {
@@ -255,10 +255,81 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public void SaveSettings()
     {
-        try { _settingsStore.Save(new UserSettings(ServerUrl, DisplayName)); }
+        try { _settingsStore.Save(new UserSettings(ServerUrl, DisplayName, _friendAccessToken)); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
             StatusMessage = "Couldn't save settings: " + exception.Message;
+        }
+    }
+
+
+    public async Task RefreshFriendsAsync()
+    {
+        try
+        {
+            var client = await GetFriendsClientAsync();
+            var registration = await client.RegisterFriendAsync(DisplayName, _friendAccessToken);
+            _friendAccessToken = registration.AccessToken;
+            MyFriendCode = registration.FriendCode;
+            var friends = await client.GetFriendsAsync(_friendAccessToken);
+            Friends.Clear();
+            foreach (var friend in friends) Friends.Add(new FriendItemViewModel(friend.FriendCode, friend.DisplayName));
+            FriendsStatus = friends.Count == 0 ? "No friends added yet. Share your code or add a friend's code." : $"{friends.Count} friend(s) saved. Presence will be added next.";
+            SaveSettings();
+        }
+        catch (Exception ex) { FriendsStatus = "Couldn't load friends: " + ex.Message; }
+    }
+
+    public async Task AddFriendAsync()
+    {
+        if (string.IsNullOrWhiteSpace(FriendCodeInput)) { FriendsStatus = "Enter your friend's 10-character friend code."; return; }
+        try
+        {
+            var client = await GetFriendsClientAsync();
+            var registration = await client.RegisterFriendAsync(DisplayName, _friendAccessToken);
+            _friendAccessToken = registration.AccessToken;
+            MyFriendCode = registration.FriendCode;
+            var added = await client.AddFriendAsync(_friendAccessToken, FriendCodeInput);
+            if (!Friends.Any(item => item.FriendCode == added.FriendCode))
+                Friends.Add(new FriendItemViewModel(added.FriendCode, added.DisplayName));
+            FriendCodeInput = string.Empty;
+            FriendsStatus = $"{added.DisplayName} added to your friends.";
+            SaveSettings();
+        }
+        catch (Exception ex) { FriendsStatus = "Couldn't add friend: " + ex.Message; }
+    }
+
+    private FriendItemViewModel? _selectedFriend;
+    public FriendItemViewModel? SelectedFriend { get => _selectedFriend; set => SetProperty(ref _selectedFriend, value); }
+
+    private async Task RemoveSelectedFriendAsync()
+    {
+        if (SelectedFriend is null) return;
+        try
+        {
+            var client = await GetFriendsClientAsync();
+            await client.RemoveFriendAsync(_friendAccessToken!, SelectedFriend.FriendCode);
+            Friends.Remove(SelectedFriend);
+            FriendsStatus = "Friend removed.";
+            SelectedFriend = null;
+        }
+        catch (Exception ex) { FriendsStatus = "Couldn't remove friend: " + ex.Message; }
+    }
+
+    private Task<SignalRSessionClient> GetFriendsClientAsync()
+    {
+        var uri = ValidateConnectionSettings() ?? throw new InvalidOperationException("Check your server address and display name.");
+        if (_friendsClient is null)
+            _friendsClient = new SignalRSessionClientFactory().Create(uri);
+        return Task.FromResult(_friendsClient);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_friendsClient is not null)
+        {
+            await _friendsClient.DisposeAsync();
+            _friendsClient = null;
         }
     }
 
@@ -345,4 +416,11 @@ public sealed class MainAsyncRelayCommand(Func<Task> execute, Func<bool>? canExe
     public bool CanExecute(object? parameter) => canExecute?.Invoke() ?? true;
     public async void Execute(object? parameter) => await execute();
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+}
+
+public sealed class FriendItemViewModel(string friendCode, string displayName)
+{
+    public string FriendCode { get; } = friendCode;
+    public string DisplayName { get; } = displayName;
+    public string Status => "Offline";
 }

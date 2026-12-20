@@ -13,6 +13,7 @@
     <ProjectReference Include="..\ListenTogether.Core\ListenTogether.Core.csproj" />
     <ProjectReference Include="..\ListenTogether.Infrastructure\ListenTogether.Infrastructure.csproj" />
     <PackageReference Include="SharpVectors.Wpf" Version="1.8.5" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\Icons\*.svg" />

@@ -62,7 +62,7 @@ public sealed class FriendDirectory
         }
     }
 
-    public IReadOnlyList<FriendSummary> GetFriends(string accessToken)
+    public void RemoveFriend(string accessToken, string friendCode)\n    {\n        lock (_sync)\n        {\n            var owner = Find(accessToken) ?? throw new UnauthorizedAccessException("Friend identity authentication failed.");\n            var code = NormalizeCode(friendCode);\n            if (!_state.Profiles.TryGetValue(code, out var friend)) throw new KeyNotFoundException("That friend code was not found on this server.");\n            owner.Friends.Remove(code);\n            friend.Friends.Remove(owner.FriendCode);\n            Save();\n        }\n    }\n\n    public IReadOnlyList<FriendSummary> GetFriends(string accessToken)
     {
         lock (_sync)
         {

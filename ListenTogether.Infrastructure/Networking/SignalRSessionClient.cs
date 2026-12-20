@@ -113,6 +113,35 @@ public sealed class SignalRSessionClient : IAsyncDisposable, IPeerKeySignalling
         return result;
     }
 
+
+    public async Task<FriendRegistration> RegisterFriendAsync(string displayName, string? accessToken, CancellationToken cancellationToken = default)
+    {
+        ThrowIfDisposed();
+        await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
+        return await _connection.InvokeAsync<FriendRegistration>("RegisterFriend", displayName, accessToken, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<FriendSummary> AddFriendAsync(string accessToken, string friendCode, CancellationToken cancellationToken = default)
+    {
+        ThrowIfDisposed();
+        await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
+        return await _connection.InvokeAsync<FriendSummary>("AddFriend", accessToken, friendCode, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<FriendSummary>> GetFriendsAsync(string accessToken, CancellationToken cancellationToken = default)
+    {
+        ThrowIfDisposed();
+        await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
+        return await _connection.InvokeAsync<FriendSummary[]>("GetFriends", accessToken, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task RemoveFriendAsync(string accessToken, string friendCode, CancellationToken cancellationToken = default)
+    {
+        ThrowIfDisposed();
+        await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
+        await _connection.InvokeAsync("RemoveFriend", accessToken, friendCode, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Publishes a validated UDP candidate to the other session participants.</summary>
     public Task PublishPeerCandidateAsync(
         PeerCandidate candidate,
