@@ -151,6 +151,36 @@ $settingsDirectory = Join-Path $env:LOCALAPPDATA "ListenTogether"
 New-Item -ItemType Directory -Path $settingsDirectory -Force | Out-Null
 $addressPath = Join-Path $settingsDirectory "server-address.txt"
 $processManifestPath = Join-Path $settingsDirectory "server-processes.json"
+
+# Friend identities must survive desktop releases. The embedded server payload is extracted
+# into a versioned directory, so its default ContentRootPath is not a stable data location.
+$friendDataDirectory = Join-Path $settingsDirectory "FriendDirectory"
+New-Item -ItemType Directory -Path $friendDataDirectory -Force | Out-Null
+$friendDataPath = Join-Path $friendDataDirectory "friends.json"
+if (-not (Test-Path $friendDataPath -PathType Leaf)) {
+    $legacyCandidates = [System.Collections.Generic.List[string]]::new()
+    $legacyCandidates.Add((Join-Path (Split-Path $ServerExe -Parent) "App_Data\friends.json"))
+    $runtimeParent = Split-Path $repoRoot -Parent
+    if (Test-Path $runtimeParent -PathType Container) {
+        Get-ChildItem -Path $runtimeParent -Directory -ErrorAction SilentlyContinue |
+            ForEach-Object {
+                $candidate = Join-Path $_.FullName "artifacts\server\App_Data\friends.json"
+                if (Test-Path $candidate -PathType Leaf) { $legacyCandidates.Add($candidate) }
+            }
+    }
+
+    $legacyData = $legacyCandidates |
+        Where-Object { Test-Path $_ -PathType Leaf } |
+        Sort-Object { (Get-Item $_).LastWriteTimeUtc } -Descending |
+        Select-Object -First 1
+    if ($legacyData) {
+        Copy-Item -LiteralPath $legacyData -Destination $friendDataPath
+        Write-Host "Migrated the existing friend directory to persistent storage." -ForegroundColor Green
+    }
+}
+
+# ASP.NET Core maps double underscores in environment variables to configuration section separators.
+$env:Friends__StoragePath = $friendDataPath
 Set-Content -Path $addressPath -Value $publicUrl -NoNewline -Encoding ASCII
 
 # Kestrel stays on loopback HTTP; Caddy terminates public HTTPS. STUN binds 0.0.0.0:3478/UDP.
