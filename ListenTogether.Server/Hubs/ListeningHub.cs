@@ -58,7 +58,7 @@ public sealed class ListeningHub(SessionRegistry sessions, FriendDirectory frien
                     .FirstOrDefault(code => code is not null);
                 var isHosting = connections.Any(sessions.IsHost);
                 return new FriendPresenceSummary(friend.FriendCode, friend.DisplayName,
-                    connections.Count > 0, isHosting, isHosting ? sessionCode : null);
+                    connections.Count > 0, isHosting, sessionCode);
             }).ToArray();
             return Task.FromResult<IReadOnlyList<FriendPresenceSummary>>(result);
         }

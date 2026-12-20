@@ -514,7 +514,7 @@ public sealed class FriendItemViewModel(string friendCode, string displayName) :
     public void Update(string displayName, bool isOnline, bool isHosting, string? sessionCode)
     {
         Set(ref _displayName, displayName, nameof(DisplayName));
-        Set(ref _status, !isOnline ? "Offline" : isHosting ? "Hosting" : "Online", nameof(Status));
+        Set(ref _status, !isOnline ? "Offline" : isHosting ? "Hosting" : !string.IsNullOrWhiteSpace(sessionCode) ? "Listening" : "Online", nameof(Status));
         Set(ref _canConnect, isOnline && isHosting && !string.IsNullOrWhiteSpace(sessionCode), nameof(CanConnect));
         Set(ref _sessionCode, sessionCode, nameof(SessionCode));
     }
