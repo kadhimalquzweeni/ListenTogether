@@ -231,8 +231,8 @@
 
         <DockPanel Grid.Row="2" Margin="0,30,0,0"/>
         </Grid>
-        <ContentControl x:Name="FriendsView" Grid.Row="1" Visibility="Collapsed" />
-        <ContentControl x:Name="SessionView" Grid.Row="1" Visibility="Collapsed" />
+        <ContentControl x:Name="FriendsView" Visibility="Collapsed" />
+        <ContentControl x:Name="SessionView" Visibility="Collapsed" />
         </Grid>
     </Grid>
 </Window>
