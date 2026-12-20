@@ -1,15 +1,19 @@
 using System.Windows;
 using System.Windows.Media.Imaging;
 using ListenTogether.App.ViewModels;
+using Forms = System.Windows.Forms;
 
 namespace ListenTogether.App;
 
 public partial class MainWindow : Window
 {
+    private Forms.NotifyIcon? _trayIcon;
+    private Forms.ContextMenuStrip? _trayContextMenu;
     public MainWindow()
     {
         InitializeComponent();
         LoadFullResolutionAppIcon();
+        InitializeTrayIcon();
 
         var viewModel = new MainViewModel();
         viewModel.CreateSessionRequested += OnCreateSessionRequested;
@@ -23,13 +27,75 @@ public partial class MainWindow : Window
     }
 
 
-    private void OnMinimizeClick(object sender, RoutedEventArgs e) =>
+    private void OnMinimizeClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel { MinimizeToTray: true })
+        {
+            Hide();
+            if (_trayIcon is not null) _trayIcon.Visible = true;
+            return;
+        }
         WindowState = System.Windows.WindowState.Minimized;
+    }
 
     private void OnMaximizeRestoreClick(object sender, RoutedEventArgs e) =>
         ToggleWindowState();
 
-    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
+    private void OnCloseClick(object sender, RoutedEventArgs e) => ExitApplication();
+
+    private void InitializeTrayIcon()
+    {
+        var iconUri = new Uri("pack://application:,,,/Assets/Icons/ListenTogether.ico", UriKind.Absolute);
+        var iconResource = System.Windows.Application.GetResourceStream(iconUri)
+            ?? throw new InvalidOperationException("The Listen Together notification icon could not be loaded.");
+
+        using (iconResource.Stream)
+        {
+            _trayIcon = new Forms.NotifyIcon
+            {
+                Icon = new System.Drawing.Icon(iconResource.Stream),
+                Text = "Listen Together",
+                Visible = false
+            };
+        }
+
+        _trayContextMenu = new Forms.ContextMenuStrip();
+        _trayContextMenu.Items.Add("Open Listen Together", null, (_, _) => RestoreFromTray());
+        _trayContextMenu.Items.Add(new Forms.ToolStripSeparator());
+        _trayContextMenu.Items.Add("Exit", null, (_, _) => ExitApplication());
+        _trayIcon.ContextMenuStrip = _trayContextMenu;
+        _trayIcon.DoubleClick += (_, _) => RestoreFromTray();
+    }
+
+    private void RestoreFromTray()
+    {
+        Show();
+        if (WindowState == System.Windows.WindowState.Minimized)
+            WindowState = System.Windows.WindowState.Maximized;
+        Activate();
+        Topmost = true;
+        Topmost = false;
+        Focus();
+        if (_trayIcon is not null) _trayIcon.Visible = false;
+    }
+
+    private void ExitApplication()
+    {
+        if (_trayIcon is not null) _trayIcon.Visible = false;
+        Close();
+    }
+
+    private void DisposeTrayIcon()
+    {
+        if (_trayIcon is not null)
+        {
+            _trayIcon.Visible = false;
+            _trayIcon.Dispose();
+            _trayIcon = null;
+        }
+        _trayContextMenu?.Dispose();
+        _trayContextMenu = null;
+    }
 
     private void ToggleWindowState() =>
         WindowState = WindowState == System.Windows.WindowState.Maximized
@@ -166,6 +232,7 @@ public partial class MainWindow : Window
 
     private async void OnMainWindowClosed(object? sender, EventArgs e)
     {
+        DisposeTrayIcon();
         if (DataContext is MainViewModel mainViewModel)
             await mainViewModel.DisposeAsync();
 
