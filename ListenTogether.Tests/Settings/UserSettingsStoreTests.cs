@@ -17,7 +17,7 @@ public sealed class UserSettingsStoreTests : IDisposable
 
         Assert.Equal("http://localhost:5000", settings.ServerUrl);
         Assert.False(string.IsNullOrWhiteSpace(settings.DisplayName));
-        Assert.False(settings.MinimizeToTray);
+        Assert.True(settings.MinimizeToTray);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class UserSettingsStoreTests : IDisposable
     public void SaveAndLoad_PersistRelayUrlAndDisplayName()
     {
         var store = new UserSettingsStore(SettingsPath);
-        var expected = new UserSettings("https://listen.example.com", "Listener");
+        var expected = new UserSettings("https://listen.example.com", "Listener", MinimizeToTray: true);
 
         store.Save(expected);
 
@@ -78,6 +78,28 @@ public sealed class UserSettingsStoreTests : IDisposable
         store.Save(expected);
 
         Assert.True(store.Load().MinimizeToTray);
+    }
+
+    [Fact]
+    public void Load_WhenOlderSettingsOmitMinimizeToTray_EnablesItByDefault()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(SettingsPath, """{"ServerUrl":"https://listen.example.com","DisplayName":"Listener"}""");
+
+        var settings = new UserSettingsStore(SettingsPath).Load();
+
+        Assert.True(settings.MinimizeToTray);
+    }
+
+    [Fact]
+    public void SaveAndLoad_PersistsHomeServerEmail()
+    {
+        var store = new UserSettingsStore(SettingsPath);
+        var expected = new UserSettings("https://listen.example.com", "Host", MinimizeToTray: true, AcmeEmail: "host@example.com");
+
+        store.Save(expected);
+
+        Assert.Equal("host@example.com", store.Load().AcmeEmail);
     }
 
     [Fact]
