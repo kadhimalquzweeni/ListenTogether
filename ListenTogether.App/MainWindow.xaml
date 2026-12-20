@@ -56,22 +56,22 @@
                     </UniformGrid.Resources>
                     <Button shell:WindowChrome.IsHitTestVisibleInChrome="True"
                             Click="OnMinimizeClick" ToolTip="Minimise">
-                        <svgc:SvgViewbox Width="16" Height="16"
+                        <svgc:SvgViewbox Width="13" Height="13"
                             Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/minus.svg" />
                     </Button>
                     <Button x:Name="MaximizeButton" shell:WindowChrome.IsHitTestVisibleInChrome="True"
                             Click="OnMaximizeRestoreClick" ToolTip="Maximise">
                         <Grid Width="16" Height="16">
-                            <svgc:SvgViewbox x:Name="MaximizeIcon" Width="16" Height="16"
+                            <svgc:SvgViewbox x:Name="MaximizeIcon" Width="13" Height="13"
                                 Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/square.svg" />
-                            <svgc:SvgViewbox x:Name="RestoreIcon" Width="16" Height="16"
+                            <svgc:SvgViewbox x:Name="RestoreIcon" Width="13" Height="13"
                                 Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/restore.svg"
                                 Visibility="Collapsed" />
                         </Grid>
                     </Button>
                     <Button shell:WindowChrome.IsHitTestVisibleInChrome="True"
                             Click="OnCloseClick" ToolTip="Close">
-                        <svgc:SvgViewbox Width="16" Height="16"
+                        <svgc:SvgViewbox Width="13" Height="13"
                             Source="pack://application:,,,/ListenTogether.App;component/Assets/Icons/x.svg" />
                     </Button>
                 </UniformGrid>
