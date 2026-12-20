@@ -160,9 +160,6 @@ public partial class MainWindow : Window
         try
         {
             System.Windows.Clipboard.SetText(serverUri.ToString().TrimEnd('/'));
-            System.Windows.MessageBox.Show(this,
-                "Server address copied. Send it to your friend so they can use your server when creating a session.",
-                "Listen Together", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception exception) when (exception is System.Runtime.InteropServices.ExternalException or InvalidOperationException)
         {
