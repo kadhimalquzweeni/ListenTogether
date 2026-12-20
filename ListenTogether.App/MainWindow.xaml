@@ -9,7 +9,7 @@
         MinWidth="820"
         MinHeight="600"
         WindowStartupLocation="CenterScreen"
-        WindowState="Maximized"
+        WindowState="Normal"
         WindowStyle="None"
         ResizeMode="CanResize"
         Background="{StaticResource WindowBackgroundBrush}"
@@ -28,12 +28,6 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
-                    <Image Width="19" Height="19" Source="pack://application:,,,/Assets/Icons/ListenTogether.ico" />
-                    <TextBlock Text="Listen Together" FontSize="12" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextPrimaryBrush}" Margin="9,0,0,0"
-                               VerticalAlignment="Center" />
-                </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <Button Content="—" Width="46" Height="37" Click="OnMinimizeClick"
                             Background="Transparent" Foreground="{StaticResource TextSecondaryBrush}"
