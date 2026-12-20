@@ -55,6 +55,41 @@ public sealed class SignalRSignallingIntegrationTests
         Assert.Contains("host", await sessionEnded.Task.WaitAsync(TimeSpan.FromSeconds(5)), StringComparison.OrdinalIgnoreCase);
     }
     [Fact]
+    public async Task FriendPresence_ReportsOnlineHostAndActiveSession()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseKestrel().UseUrls("http://127.0.0.1:0");
+        builder.Services.AddSingleton<SessionRegistry>();
+        builder.Services.AddSingleton<FriendPresenceRegistry>();
+        builder.Services.AddSingleton(new FriendDirectory(Path.Combine(Path.GetTempPath(), "ListenTogetherSignalRTests", Guid.NewGuid().ToString("N"), "friends.json")));
+
+        await using var app = builder.Build();
+        app.MapHub<ListeningHub>("/hubs/listening");
+        await app.StartAsync();
+
+        var server = app.Services.GetRequiredService<IServer>();
+        var address = Assert.Single(server.Features.Get<IServerAddressesFeature>()!.Addresses);
+        var serverUri = new Uri(address);
+
+        await using var host = new SignalRSessionClient(serverUri);
+        await using var listener = new SignalRSessionClient(serverUri);
+        var hostIdentity = await host.RegisterFriendAsync("Host");
+        var listenerIdentity = await listener.RegisterFriendAsync("Listener");
+        await host.RegisterFriendPresenceAsync(hostIdentity.AccessToken);
+        await listener.RegisterFriendPresenceAsync(listenerIdentity.AccessToken);
+        await listener.AddFriendAsync(listenerIdentity.AccessToken, hostIdentity.FriendCode);
+
+        var invitation = await host.CreateSessionAsync("Host");
+        var friends = await listener.GetFriendPresenceAsync(listenerIdentity.AccessToken);
+        var friend = Assert.Single(friends);
+
+        Assert.Equal(hostIdentity.FriendCode, friend.FriendCode);
+        Assert.True(friend.IsOnline);
+        Assert.True(friend.IsHosting);
+        Assert.Equal(invitation.Code, friend.SessionCode);
+    }
+
+    [Fact]
     public async Task Participants_ExchangePeerCandidatesWithinTheirSession()
     {
         var builder = WebApplication.CreateBuilder();
