@@ -62,6 +62,7 @@ public sealed class SignalRSignallingIntegrationTests
         builder.Services.AddSingleton<SessionRegistry>();
         builder.Services.AddSingleton<FriendPresenceRegistry>();
         builder.Services.AddSingleton(new FriendDirectory(Path.Combine(Path.GetTempPath(), "ListenTogetherSignalRTests", Guid.NewGuid().ToString("N"), "friends.json")));
+        builder.Services.AddSignalR();
 
         await using var app = builder.Build();
         app.MapHub<ListeningHub>("/hubs/listening");
