@@ -121,12 +121,11 @@
             </StackPanel>
         </DockPanel>
 
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="220" />
-            </Grid.ColumnDefinitions>
-        <StackPanel Grid.Column="0" VerticalAlignment="Center" MaxWidth="820" HorizontalAlignment="Center">
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+        <StackPanel VerticalAlignment="Top" MaxWidth="820"
+                    HorizontalAlignment="Center" Margin="0,20,0,20">
 <TextBlock Text="Create a private listening session or join someone with an invite code."
                        FontSize="14" Foreground="{StaticResource TextSecondaryBrush}"
                        Margin="0,12,0,38" HorizontalAlignment="Center" TextAlignment="Center" />
@@ -257,8 +256,7 @@
 
 
         </StackPanel>
-
-        </Grid>
+        </ScrollViewer>
 
         <DockPanel Grid.Row="2" Margin="0,24,0,0" LastChildFill="False">
             <Border DockPanel.Dock="Left" Background="#20232B" BorderBrush="#303541"
