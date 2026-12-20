@@ -318,7 +318,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         FriendsStatus = presence.Count == 0
             ? "No friends added yet. Share your code or add a friend's code."
-            : $"{presence.Length} friend(s) saved. Status updates automatically.";
+            : $"{presence.Count} friend(s) saved. Status updates automatically.";
     }
 
     private void StartPresenceUpdates()
