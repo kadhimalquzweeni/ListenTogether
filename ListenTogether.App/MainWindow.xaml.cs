@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media.Imaging;
+using System.Windows.Input;
 using ListenTogether.App.ViewModels;
 
 namespace ListenTogether.App;
@@ -18,6 +19,52 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await viewModel.RefreshFriendsAsync();
         Closing += (_, _) => viewModel.SaveSettings();
         Closed += OnMainWindowClosed;
+        StateChanged += (_, _) => UpdateMaximizeButton();
+        UpdateMaximizeButton();
+    }
+
+
+    private void OnTitleBarMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left)
+            return;
+
+        if (e.ClickCount == 2)
+        {
+            ToggleWindowState();
+            return;
+        }
+
+        if (WindowState == System.Windows.WindowState.Maximized)
+            return;
+
+        try
+        {
+            DragMove();
+        }
+        catch (InvalidOperationException)
+        {
+            // The window can change state while the drag is starting.
+        }
+    }
+
+    private void OnMinimizeClick(object sender, RoutedEventArgs e) =>
+        WindowState = System.Windows.WindowState.Minimized;
+
+    private void OnMaximizeRestoreClick(object sender, RoutedEventArgs e) =>
+        ToggleWindowState();
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
+
+    private void ToggleWindowState() =>
+        WindowState = WindowState == System.Windows.WindowState.Maximized
+            ? System.Windows.WindowState.Normal
+            : System.Windows.WindowState.Maximized;
+
+    private void UpdateMaximizeButton()
+    {
+        if (MaximizeButton is not null)
+            MaximizeButton.Content = WindowState == System.Windows.WindowState.Maximized ? "❐" : "□";
     }
 
     private void LoadFullResolutionAppIcon()
