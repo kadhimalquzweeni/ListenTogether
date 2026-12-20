@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Media.Imaging;
-using System.Windows.Input;
 using ListenTogether.App.ViewModels;
 
 namespace ListenTogether.App;
@@ -23,30 +22,6 @@ public partial class MainWindow : Window
         UpdateMaximizeButton();
     }
 
-
-    private void OnTitleBarMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ChangedButton != MouseButton.Left)
-            return;
-
-        if (e.ClickCount == 2)
-        {
-            ToggleWindowState();
-            return;
-        }
-
-        if (WindowState == System.Windows.WindowState.Maximized)
-            return;
-
-        try
-        {
-            DragMove();
-        }
-        catch (InvalidOperationException)
-        {
-            // The window can change state while the drag is starting.
-        }
-    }
 
     private void OnMinimizeClick(object sender, RoutedEventArgs e) =>
         WindowState = System.Windows.WindowState.Minimized;
