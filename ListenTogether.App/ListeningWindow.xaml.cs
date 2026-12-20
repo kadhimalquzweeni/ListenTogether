@@ -8,11 +8,11 @@ public partial class ListeningWindow : UserControl
 {
     private readonly ListeningViewModel _viewModel;
 
-    public ListeningWindow(Uri serverUri, string displayName, string sessionCode)
+    public ListeningWindow(Uri serverUri, string displayName, string sessionCode, string? friendAccessToken = null)
     {
         InitializeComponent();
 
-        _viewModel = new ListeningViewModel(serverUri, displayName, sessionCode);
+        _viewModel = new ListeningViewModel(serverUri, displayName, sessionCode, friendAccessToken: friendAccessToken);
         DataContext = _viewModel;
         Loaded += OnLoaded;
     }

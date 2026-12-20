@@ -27,6 +27,7 @@ public sealed class ListeningViewModel : INotifyPropertyChanged, IAsyncDisposabl
     private readonly SemaphoreSlim _playbackSwitchLock = new(1, 1);
     private readonly IAudioDeviceDiscovery _deviceDiscovery;
     private readonly string _sessionCode;
+    private readonly string? _friendAccessToken;
     private readonly Uri _serverUri;
     private bool _isConnecting;
     private bool _isConnected;
@@ -40,9 +41,10 @@ public sealed class ListeningViewModel : INotifyPropertyChanged, IAsyncDisposabl
     private double _outputRmsLevel;
     private string _connectionStatus = "Not connected";
 
-    public ListeningViewModel(Uri serverUri, string displayName, string sessionCode, IAudioDeviceDiscovery? deviceDiscovery = null)
+    public ListeningViewModel(Uri serverUri, string displayName, string sessionCode, IAudioDeviceDiscovery? deviceDiscovery = null, string? friendAccessToken = null)
     {
         _sessionCode = sessionCode;
+        _friendAccessToken = friendAccessToken;
         _deviceDiscovery = deviceDiscovery ?? new WindowsAudioDeviceDiscovery();
         _serverUri = serverUri;
         _client = new SignalRSessionClient(serverUri);
@@ -172,6 +174,8 @@ public sealed class ListeningViewModel : INotifyPropertyChanged, IAsyncDisposabl
                 _playback = new WasapiAudioPlayback(outputDeviceId: SelectedOutputDeviceId);
                 _playback.Volume = (float)(Volume / 100d);
                 _playback.IsMuted = IsMuted;
+                if (!string.IsNullOrWhiteSpace(_friendAccessToken))
+                    await _client.RegisterFriendPresenceAsync(_friendAccessToken);
                 var result = await _client.JoinSessionAsync(_sessionCode, _displayName);
                 if (Volatile.Read(ref _isDisposed) == 1)
                     return;

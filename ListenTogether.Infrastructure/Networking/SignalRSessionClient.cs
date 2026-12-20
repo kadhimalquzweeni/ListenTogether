@@ -254,6 +254,7 @@ public sealed class SignalRSessionClient : IAsyncDisposable, IPeerKeySignalling
 
 public sealed record FriendRegistration(string FriendCode, string AccessToken, string DisplayName);
 public sealed record FriendSummary(string FriendCode, string DisplayName);
+public sealed record FriendPresenceSummary(string FriendCode, string DisplayName, bool IsOnline, bool IsHosting, string? SessionCode);
 
 public sealed class SignalRSessionClientFactory
 {

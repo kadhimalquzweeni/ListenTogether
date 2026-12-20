@@ -10,7 +10,7 @@ public partial class AudioSourceWindow : UserControl
     private readonly AudioSourceViewModel _viewModel;
     private readonly Uri _serverUri;
 
-    public AudioSourceWindow(Uri serverUri, string displayName)
+    public AudioSourceWindow(Uri serverUri, string displayName, string? friendAccessToken = null)
     {
         InitializeComponent();
         _serverUri = serverUri ?? throw new ArgumentNullException(nameof(serverUri));
@@ -19,7 +19,8 @@ public partial class AudioSourceWindow : UserControl
             new WindowsAudioSourceDiscovery(),
             new WasapiAudioCaptureFactory(),
             serverUri,
-            displayName);
+            displayName,
+            friendAccessToken: friendAccessToken);
 
         DataContext = _viewModel;
         Loaded += OnLoaded;

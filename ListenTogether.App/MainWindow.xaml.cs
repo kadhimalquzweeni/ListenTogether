@@ -15,6 +15,7 @@ public partial class MainWindow : Window
         viewModel.CreateSessionRequested += OnCreateSessionRequested;
         viewModel.JoinSessionRequested += OnJoinSessionRequested;
         DataContext = viewModel;
+        Loaded += async (_, _) => await viewModel.RefreshFriendsAsync();
         Closing += (_, _) => viewModel.SaveSettings();
         Closed += OnMainWindowClosed;
     }
@@ -123,7 +124,7 @@ public partial class MainWindow : Window
         if (serverUri is null)
             return;
 
-        _activeAudioSourceView = new AudioSourceWindow(serverUri, viewModel.DisplayName);
+        _activeAudioSourceView = new AudioSourceWindow(serverUri, viewModel.DisplayName, viewModel.FriendAccessToken);
         _activeAudioSourceView.BackRequested += OnAudioSourceBackRequested;
         HomeView.Visibility = Visibility.Collapsed;
         SessionView.Content = _activeAudioSourceView;
@@ -179,7 +180,7 @@ public partial class MainWindow : Window
         if (_activeAudioSourceView is not null || _activeListeningView is not null)
             return;
 
-        _activeListeningView = new ListeningWindow(serverUri, viewModel.DisplayName, viewModel.SessionCode);
+        _activeListeningView = new ListeningWindow(serverUri, viewModel.DisplayName, viewModel.SessionCode, viewModel.FriendAccessToken);
         _activeListeningView.BackRequested += OnListeningBackRequested;
         HomeView.Visibility = Visibility.Collapsed;
         SessionView.Content = _activeListeningView;

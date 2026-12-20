@@ -143,7 +143,12 @@
                                         <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
                                         <TextBlock Text="{Binding FriendCode}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
                                     </StackPanel>
-                                    <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Status}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        <Button Content="Connect" Command="{Binding DataContext.ConnectToFriendCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}" IsEnabled="{Binding CanConnect}"
+                                                Style="{StaticResource PrimaryButton}" Padding="10,4" MinWidth="72" />
+                                    </StackPanel>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>

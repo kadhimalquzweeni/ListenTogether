@@ -32,6 +32,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string _friendCodeInput = string.Empty;
     private string _myFriendCode = string.Empty;
     private string _friendsStatus = "Connect to your server to manage friends.";
+    private CancellationTokenSource? _presenceCancellation;
+    private Task? _presenceTask;
 
     public MainViewModel(
         UserSettingsStore? settingsStore = null,
@@ -54,6 +56,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         AddFriendCommand = new MainAsyncRelayCommand(AddFriendAsync);
         RefreshFriendsCommand = new MainAsyncRelayCommand(RefreshFriendsAsync);
         RemoveFriendCommand = new MainAsyncRelayCommand(RemoveSelectedFriendAsync);
+        ConnectToFriendCommand = new ParameterizedRelayCommand(parameter => ConnectToFriend(parameter as FriendItemViewModel));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -63,6 +66,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ICommand AddFriendCommand { get; }
     public ICommand RefreshFriendsCommand { get; }
     public ICommand RemoveFriendCommand { get; }
+    public ICommand ConnectToFriendCommand { get; }
+    public string? FriendAccessToken => _friendAccessToken;
 
     public string FriendCodeInput { get => _friendCodeInput; set => SetProperty(ref _friendCodeInput, value?.Trim().ToUpperInvariant() ?? string.Empty); }
     public string MyFriendCode { get => _myFriendCode; private set => SetProperty(ref _myFriendCode, value); }
@@ -290,13 +295,61 @@ public sealed class MainViewModel : INotifyPropertyChanged
             var registration = await client.RegisterFriendAsync(DisplayName, _friendAccessToken);
             _friendAccessToken = registration.AccessToken;
             MyFriendCode = registration.FriendCode;
-            var friends = await client.GetFriendsAsync(_friendAccessToken);
-            Friends.Clear();
-            foreach (var friend in friends) Friends.Add(new FriendItemViewModel(friend.FriendCode, friend.DisplayName));
-            FriendsStatus = friends.Count == 0 ? "No friends added yet. Share your code or add a friend's code." : $"{friends.Count} friend(s) saved. Presence will be added next.";
+            await client.RegisterFriendPresenceAsync(_friendAccessToken);
+            await UpdateFriendPresenceAsync(client);
             SaveSettings();
+            StartPresenceUpdates();
         }
         catch (Exception ex) { FriendsStatus = "Couldn't load friends: " + ex.Message; }
+    }
+
+    private async Task UpdateFriendPresenceAsync(SignalRSessionClient client)
+    {
+        if (string.IsNullOrWhiteSpace(_friendAccessToken)) return;
+        var presence = await client.GetFriendPresenceAsync(_friendAccessToken);
+        var existing = Friends.ToDictionary(friend => friend.FriendCode, StringComparer.Ordinal);
+        Friends.Clear();
+        foreach (var friend in presence)
+        {
+            if (!existing.TryGetValue(friend.FriendCode, out var item))
+                item = new FriendItemViewModel(friend.FriendCode, friend.DisplayName);
+            item.Update(friend.DisplayName, friend.IsOnline, friend.IsHosting, friend.SessionCode);
+            Friends.Add(item);
+        }
+        FriendsStatus = presence.Length == 0
+            ? "No friends added yet. Share your code or add a friend's code."
+            : $"{presence.Length} friend(s) saved. Status updates automatically.";
+    }
+
+    private void StartPresenceUpdates()
+    {
+        if (_presenceTask is { IsCompleted: false }) return;
+        _presenceCancellation?.Dispose();
+        _presenceCancellation = new CancellationTokenSource();
+        _presenceTask = RunPresenceUpdatesAsync(_presenceCancellation.Token);
+    }
+
+    private async Task RunPresenceUpdatesAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                if (_friendsClient is null || string.IsNullOrWhiteSpace(_friendAccessToken)) continue;
+                try { await UpdateFriendPresenceAsync(_friendsClient); }
+                catch (Exception ex) { FriendsStatus = "Presence unavailable: " + ex.Message; }
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+    }
+
+    private void ConnectToFriend(FriendItemViewModel? friend)
+    {
+        if (friend is null || !friend.CanConnect || string.IsNullOrWhiteSpace(friend.SessionCode))
+            return;
+        SessionCode = friend.SessionCode;
+        JoinSession();
     }
 
     public async Task AddFriendAsync()
@@ -308,11 +361,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
             var registration = await client.RegisterFriendAsync(DisplayName, _friendAccessToken);
             _friendAccessToken = registration.AccessToken;
             MyFriendCode = registration.FriendCode;
+            await client.RegisterFriendPresenceAsync(_friendAccessToken);
             var added = await client.AddFriendAsync(_friendAccessToken, FriendCodeInput);
             if (!Friends.Any(item => item.FriendCode == added.FriendCode))
                 Friends.Add(new FriendItemViewModel(added.FriendCode, added.DisplayName));
             FriendCodeInput = string.Empty;
             FriendsStatus = $"{added.DisplayName} added to your friends.";
+            await UpdateFriendPresenceAsync(client);
             SaveSettings();
         }
         catch (Exception ex) { FriendsStatus = "Couldn't add friend: " + ex.Message; }
@@ -347,6 +402,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (_friendsClient is not null)
         {
+            if (_presenceCancellation is not null)
+            {
+                await _presenceCancellation.CancelAsync();
+                if (_presenceTask is not null) try { await _presenceTask; } catch (OperationCanceledException) { }
+                _presenceCancellation.Dispose();
+                _presenceCancellation = null;
+            }
             await _friendsClient.DisposeAsync();
             _friendsClient = null;
         }
@@ -437,9 +499,36 @@ public sealed class MainAsyncRelayCommand(Func<Task> execute, Func<bool>? canExe
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }
 
-public sealed class FriendItemViewModel(string friendCode, string displayName)
+public sealed class FriendItemViewModel(string friendCode, string displayName) : INotifyPropertyChanged
 {
+    private string _displayName = displayName;
+    private string _status = "Offline";
+    private bool _canConnect;
+    private string? _sessionCode;
+    public event PropertyChangedEventHandler? PropertyChanged;
     public string FriendCode { get; } = friendCode;
-    public string DisplayName { get; } = displayName;
-    public string Status => "Offline";
+    public string DisplayName => _displayName;
+    public string Status => _status;
+    public bool CanConnect => _canConnect;
+    public string? SessionCode => _sessionCode;
+    public void Update(string displayName, bool isOnline, bool isHosting, string? sessionCode)
+    {
+        Set(ref _displayName, displayName, nameof(DisplayName));
+        Set(ref _status, !isOnline ? "Offline" : isHosting ? "Hosting" : "Online", nameof(Status));
+        Set(ref _canConnect, isOnline && isHosting && !string.IsNullOrWhiteSpace(sessionCode), nameof(CanConnect));
+        Set(ref _sessionCode, sessionCode, nameof(SessionCode));
+    }
+    private void Set<T>(ref T field, T value, string property)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return;
+        field = value;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+    }
+}
+
+public sealed class ParameterizedRelayCommand(Action<object?> execute) : ICommand
+{
+    public event EventHandler? CanExecuteChanged;
+    public bool CanExecute(object? parameter) => true;
+    public void Execute(object? parameter) => execute(parameter);
 }

@@ -20,6 +20,7 @@ public sealed class AudioSourceViewModel : INotifyPropertyChanged, IAsyncDisposa
     private readonly IAudioCaptureFactory _captureFactory;
     private readonly Uri _serverUri;
     private readonly string _displayName;
+    private readonly string? _friendAccessToken;
     private readonly SignalRSessionClientFactory _sessionClientFactory;
     private readonly List<AudioSourceItemViewModel> _activeGainSources = [];
     private readonly SemaphoreSlim _sessionLifecycle = new(1, 1);
@@ -58,12 +59,14 @@ public sealed class AudioSourceViewModel : INotifyPropertyChanged, IAsyncDisposa
         Uri serverUri,
         string displayName,
         SignalRSessionClientFactory? sessionClientFactory = null,
-        IAudioDeviceDiscovery? deviceDiscovery = null)
+        IAudioDeviceDiscovery? deviceDiscovery = null,
+        string? friendAccessToken = null)
     {
         _discovery = discovery ?? throw new ArgumentNullException(nameof(discovery));
         _captureFactory = captureFactory ?? throw new ArgumentNullException(nameof(captureFactory));
         _serverUri = serverUri ?? throw new ArgumentNullException(nameof(serverUri));
         _displayName = string.IsNullOrWhiteSpace(displayName) ? throw new ArgumentException("A display name is required.", nameof(displayName)) : displayName.Trim();
+        _friendAccessToken = friendAccessToken;
         _sessionClientFactory = sessionClientFactory ?? new SignalRSessionClientFactory();
         _deviceDiscovery = deviceDiscovery ?? new WindowsAudioDeviceDiscovery();
 
@@ -286,6 +289,8 @@ public sealed class AudioSourceViewModel : INotifyPropertyChanged, IAsyncDisposa
             try
             {
                 _sessionClient = _sessionClientFactory.Create(_serverUri);
+                if (!string.IsNullOrWhiteSpace(_friendAccessToken))
+                    await _sessionClient.RegisterFriendPresenceAsync(_friendAccessToken);
                 _sessionClient.ConnectionClosed += OnConnectionClosed;
                 var peerNegotiation = _peerNegotiation = new PeerKeyNegotiationCoordinator(_sessionClient);
                 peerNegotiation.PeerSecured += OnPeerSecured;
