@@ -124,7 +124,6 @@ public sealed class ListeningHub(SessionRegistry sessions, FriendDirectory frien
     public async Task LeaveSession()
     {
         presence.Remove(Context.ConnectionId);
-        presence.Remove(Context.ConnectionId);
         var departure = sessions.RemoveConnection(Context.ConnectionId);
         if (departure is null) return;
         if (departure.IsHost) await Clients.Group(departure.Code).SendAsync("SessionEnded", "The host ended the listening session.");
@@ -134,6 +133,7 @@ public sealed class ListeningHub(SessionRegistry sessions, FriendDirectory frien
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
+        presence.Remove(Context.ConnectionId);
         var departure = sessions.RemoveConnection(Context.ConnectionId);
         if (departure is not null)
         {

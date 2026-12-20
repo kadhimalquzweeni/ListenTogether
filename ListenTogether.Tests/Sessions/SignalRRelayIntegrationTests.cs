@@ -2,6 +2,7 @@ using ListenTogether.Core.Sessions;
 using ListenTogether.Infrastructure.Networking;
 using ListenTogether.Core.Audio;
 using ListenTogether.Server.Hubs;
+using ListenTogether.Server.Friends;
 using ListenTogether.Server.Sessions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -21,6 +22,8 @@ public sealed class SignalRSignallingIntegrationTests
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseKestrel().UseUrls("http://127.0.0.1:0");
         builder.Services.AddSingleton<SessionRegistry>();
+        builder.Services.AddSingleton<FriendPresenceRegistry>();
+        builder.Services.AddSingleton(new FriendDirectory(Path.Combine(Path.GetTempPath(), "ListenTogetherSignalRTests", Guid.NewGuid().ToString("N"), "friends.json")));
         builder.Services.AddSignalR();
 
         await using var app = builder.Build();
@@ -57,6 +60,8 @@ public sealed class SignalRSignallingIntegrationTests
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseKestrel().UseUrls("http://127.0.0.1:0");
         builder.Services.AddSingleton<SessionRegistry>();
+        builder.Services.AddSingleton<FriendPresenceRegistry>();
+        builder.Services.AddSingleton(new FriendDirectory(Path.Combine(Path.GetTempPath(), "ListenTogetherSignalRTests", Guid.NewGuid().ToString("N"), "friends.json")));
         builder.Services.AddSignalR();
 
         await using var app = builder.Build();
@@ -90,6 +95,8 @@ public sealed class SignalRSignallingIntegrationTests
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseKestrel().UseUrls("http://127.0.0.1:0");
         builder.Services.AddSingleton<SessionRegistry>();
+        builder.Services.AddSingleton<FriendPresenceRegistry>();
+        builder.Services.AddSingleton(new FriendDirectory(Path.Combine(Path.GetTempPath(), "ListenTogetherSignalRTests", Guid.NewGuid().ToString("N"), "friends.json")));
         builder.Services.AddSignalR();
 
         await using var app = builder.Build();
