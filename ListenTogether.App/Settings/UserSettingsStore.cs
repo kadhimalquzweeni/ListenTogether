@@ -133,7 +133,7 @@ public sealed class UserSettingsStore
         if (displayName.Length > 32)
             displayName = displayName[..32];
 
-        return new UserSettings(discoveredServerUrl ?? DefaultServerUrl, displayName);
+        return new UserSettings(discoveredServerUrl ?? DefaultServerUrl, displayName, MinimizeToTray: true);
     }
 }
 
