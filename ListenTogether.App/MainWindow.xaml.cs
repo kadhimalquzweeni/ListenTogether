@@ -38,8 +38,13 @@ public partial class MainWindow : Window
 
     private void UpdateMaximizeButton()
     {
-        if (MaximizeButton is not null)
-            MaximizeButton.Content = WindowState == System.Windows.WindowState.Maximized ? "❐" : "□";
+        if (MaximizeIcon is null || RestoreIcon is null)
+            return;
+
+        var isMaximized = WindowState == System.Windows.WindowState.Maximized;
+        MaximizeIcon.Visibility = isMaximized ? Visibility.Collapsed : Visibility.Visible;
+        RestoreIcon.Visibility = isMaximized ? Visibility.Visible : Visibility.Collapsed;
+        MaximizeButton.ToolTip = isMaximized ? "Restore" : "Maximise";
     }
 
     private void LoadFullResolutionAppIcon()
