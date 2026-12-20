@@ -316,7 +316,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             item.Update(friend.DisplayName, friend.IsOnline, friend.IsHosting, friend.SessionCode);
             Friends.Add(item);
         }
-        FriendsStatus = presence.Length == 0
+        FriendsStatus = presence.Count == 0
             ? "No friends added yet. Share your code or add a friend's code."
             : $"{presence.Length} friend(s) saved. Status updates automatically.";
     }
