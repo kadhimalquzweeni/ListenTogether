@@ -124,10 +124,9 @@
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="220" />
             </Grid.ColumnDefinitions>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center" MaxWidth="820" HorizontalAlignment="Center">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" MaxWidth="820" HorizontalAlignment="Center">
 <TextBlock Text="Create a private listening session or join someone with an invite code."
                        FontSize="14" Foreground="{StaticResource TextSecondaryBrush}"
                        Margin="0,12,0,38" HorizontalAlignment="Center" TextAlignment="Center" />
