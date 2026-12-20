@@ -111,7 +111,8 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="30">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="24" MinHeight="520">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -348,5 +349,6 @@
                 </StackPanel>
             </Button>
         </Grid>
-    </Grid>
+        </Grid>
+    </ScrollViewer>
 </UserControl>
