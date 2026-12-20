@@ -16,6 +16,7 @@ public sealed class SignalRSessionClient : IAsyncDisposable, IPeerKeySignalling
     private Guid _sessionId;
     private bool _isHost;
     private bool _isDisposed;
+    private string? _friendAccessToken;
 
     public SignalRSessionClient(Uri serverUri)
     {
@@ -127,6 +128,7 @@ public sealed class SignalRSessionClient : IAsyncDisposable, IPeerKeySignalling
         ThrowIfDisposed();
         await EnsureConnectedAsync(cancellationToken).ConfigureAwait(false);
         await _connection.InvokeAsync("RegisterFriendPresence", accessToken, cancellationToken).ConfigureAwait(false);
+        _friendAccessToken = accessToken;
     }
 
     public async Task<IReadOnlyList<FriendPresenceSummary>> GetFriendPresenceAsync(string accessToken, CancellationToken cancellationToken = default)
@@ -244,6 +246,8 @@ public sealed class SignalRSessionClient : IAsyncDisposable, IPeerKeySignalling
             throw new InvalidOperationException($"The signalling connection is currently {_connection.State}.");
 
         await _connection.StartAsync(cancellationToken).ConfigureAwait(false);
+        if (!string.IsNullOrWhiteSpace(_friendAccessToken))
+            await _connection.InvokeAsync("RegisterFriendPresence", _friendAccessToken, cancellationToken).ConfigureAwait(false);
     }
 
     private void ThrowIfDisposed()
